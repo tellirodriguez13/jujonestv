@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "description": "Jujones TV Web App",
   "main": "src/server.js",
-  "scripts": {
-    "start": "node src/server.js",
-    "dev": "node src/server.js"
-  },
+ "scripts": {
+  "build": "npm install",
+  "start": "node src/server.js",
+  "dev": "node src/server.js"
+},
   "dependencies": {
     "express": "^4.18.2",
     "better-sqlite3": "^9.4.3",
