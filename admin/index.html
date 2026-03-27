@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin · Jujones TV</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--azul:#050539;--azul2:#080860;--azul3:#0b0b72;--dorado:#FEDA8C;--dorado-dark:#e8c46e;--blanco:#fff;--red:#e53e3e;--green:#38a169;--sidebar:240px}
+  body{background:var(--azul);color:var(--blanco);font-family:'Barlow Condensed',sans-serif;min-height:100vh;display:flex}
+
+  /* SIDEBAR */
+  .sidebar{width:var(--sidebar);background:var(--azul2);border-right:1px solid #FEDA8C10;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:50}
+  .sidebar-logo{padding:1.5rem 1.5rem 1rem;border-bottom:1px solid #FEDA8C10}
+  .sidebar-logo .brand{font-family:'Russo One',sans-serif;font-size:1.1rem;letter-spacing:2px;color:var(--dorado)}
+  .sidebar-logo .label{font-size:.65rem;color:#ffffff22;letter-spacing:2px;text-transform:uppercase;margin-top:.2rem}
+  .nav-items{flex:1;padding:1rem 0;overflow-y:auto}
+  .nav-item{display:flex;align-items:center;gap:.75rem;padding:.75rem 1.5rem;cursor:pointer;transition:background .15s,color .15s;color:#ffffff44;font-size:.85rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;border:none;background:none;width:100%;text-align:left}
+  .nav-item:hover{background:#FEDA8C08;color:var(--blanco)}
+  .nav-item.active{background:#FEDA8C12;color:var(--dorado);border-left:2px solid var(--dorado)}
+  .nav-item .icon{font-size:1rem;width:20px;text-align:center}
+  .sidebar-bottom{padding:1rem 1.5rem;border-top:1px solid #FEDA8C10}
+  .btn-logout{width:100%;background:transparent;border:1px solid #ff444422;color:#ff8888;padding:.6rem;font-family:'Barlow Condensed',sans-serif;font-size:.8rem;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border-radius:3px;transition:all .2s}
+  .btn-logout:hover{background:#ff444418;border-color:#ff444466}
+  .view-site{display:block;text-align:center;color:#ffffff22;font-size:.72rem;letter-spacing:1px;text-decoration:none;text-transform:uppercase;margin-bottom:.6rem;transition:color .2s}
+  .view-site:hover{color:var(--dorado)}
+
+  /* MAIN */
+  .main{margin-left:var(--sidebar);flex:1;min-height:100vh;display:flex;flex-direction:column}
+  .topbar{padding:1rem 2rem;border-bottom:1px solid #FEDA8C10;display:flex;align-items:center;justify-content:space-between;background:var(--azul)}
+  .topbar-title{font-family:'Russo One',sans-serif;font-size:1.2rem;letter-spacing:1px;text-transform:uppercase}
+  .topbar-user{font-size:.75rem;color:#ffffff33;letter-spacing:1px}
+  .content{padding:2rem;flex:1}
+
+  /* Cards & Stats */
+  .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:2rem}
+  .stat-card{background:var(--azul2);border:1px solid #FEDA8C14;border-radius:5px;padding:1.2rem 1.5rem}
+  .stat-card-num{font-family:'Russo One',sans-serif;font-size:2rem;color:var(--dorado)}
+  .stat-card-label{font-size:.72rem;color:#ffffff33;letter-spacing:1px;text-transform:uppercase;margin-top:.2rem}
+
+  /* Sections */
+  .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+  .section-header h2{font-family:'Russo One',sans-serif;font-size:1.1rem;letter-spacing:1px;text-transform:uppercase;color:var(--dorado)}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem 1.2rem;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.85rem;letter-spacing:1px;text-transform:uppercase;border:none;cursor:pointer;border-radius:3px;transition:all .2s}
+  .btn-primary{background:var(--dorado);color:var(--azul)}
+  .btn-primary:hover{background:var(--dorado-dark)}
+  .btn-danger{background:#ff444418;color:#ff8888;border:1px solid #ff444422}
+  .btn-danger:hover{background:#ff444428;border-color:#ff444455}
+  .btn-ghost{background:#FEDA8C0a;color:#ffffff55;border:1px solid #FEDA8C14}
+  .btn-ghost:hover{background:#FEDA8C18;color:var(--blanco)}
+  .btn-sm{padding:.35rem .8rem;font-size:.75rem}
+
+  /* Table */
+  .table-wrap{background:var(--azul2);border:1px solid #FEDA8C10;border-radius:5px;overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  thead th{background:var(--azul3);padding:.75rem 1rem;text-align:left;font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:#ffffff33;font-weight:700;border-bottom:1px solid #FEDA8C10}
+  tbody tr{border-bottom:1px solid #FEDA8C08;transition:background .15s}
+  tbody tr:hover{background:#FEDA8C05}
+  tbody tr:last-child{border-bottom:none}
+  td{padding:.8rem 1rem;font-size:.9rem;color:#ffffff88;vertical-align:middle}
+  td.title-cell{color:var(--blanco);font-weight:600}
+  .badge{display:inline-block;padding:.2rem .5rem;border-radius:2px;font-size:.65rem;letter-spacing:1px;text-transform:uppercase;font-weight:700}
+  .badge-pub{background:#38a16920;color:#68d391;border:1px solid #38a16940}
+  .badge-draft{background:#FEDA8C12;color:var(--dorado);border:1px solid #FEDA8C22}
+  .td-actions{display:flex;gap:.4rem;justify-content:flex-end}
+
+  /* Forms */
+  .form-card{background:var(--azul2);border:1px solid #FEDA8C14;border-radius:5px;padding:2rem}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .form-row{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem}
+  .form-row.full{grid-column:1/-1}
+  .form-row label{font-size:.7rem;color:#ffffff44;letter-spacing:2px;text-transform:uppercase;font-weight:700}
+  .form-row input,.form-row textarea,.form-row select{background:var(--azul);border:1px solid #FEDA8C18;border-radius:3px;padding:.65rem 1rem;color:var(--blanco);font-family:'Barlow Condensed',sans-serif;font-size:.95rem;outline:none;transition:border-color .2s;width:100%}
+  .form-row input:focus,.form-row textarea:focus,.form-row select:focus{border-color:#FEDA8C55}
+  .form-row textarea{resize:vertical;min-height:120px}
+  .form-row select option{background:var(--azul2)}
+  .form-actions{display:flex;gap:.8rem;margin-top:1.5rem}
+  .hint{font-size:.72rem;color:#ffffff22;margin-top:.25rem}
+
+  /* Upload zone */
+  .upload-zone{border:2px dashed #FEDA8C22;border-radius:5px;padding:2.5rem;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;position:relative}
+  .upload-zone:hover,.upload-zone.drag{border-color:#FEDA8C55;background:#FEDA8C05}
+  .upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+  .upload-zone .uz-icon{font-size:2rem;margin-bottom:.5rem}
+  .upload-zone .uz-text{font-size:.9rem;color:#ffffff44;letter-spacing:1px}
+  .upload-zone .uz-sub{font-size:.75rem;color:#ffffff22;margin-top:.3rem}
+
+  /* Fotos preview grid */
+  .fotos-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.6rem;margin-top:1rem}
+  .foto-thumb{position:relative;border-radius:4px;overflow:hidden;aspect-ratio:1;background:var(--azul3)}
+  .foto-thumb img{width:100%;height:100%;object-fit:cover}
+  .foto-thumb .ft-del{position:absolute;top:3px;right:3px;background:#ff444499;border:none;color:#fff;font-size:.7rem;width:20px;height:20px;border-radius:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+  .foto-thumb .ft-del:hover{background:#ff4444cc}
+  .foto-thumb .ft-portada{position:absolute;bottom:3px;left:3px;background:#FEDA8C99;border:none;color:var(--azul);font-size:.55rem;font-weight:700;padding:1px 4px;border-radius:2px;cursor:pointer;transition:background .15s;letter-spacing:.5px}
+  .foto-thumb .ft-portada:hover{background:#FEDA8Ccc}
+  .foto-thumb .ft-portada.active{background:var(--dorado)}
+
+  /* Config inputs */
+  .config-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+
+  /* Toast */
+  .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--azul2);border:1px solid #FEDA8C33;color:var(--dorado);padding:.8rem 1.4rem;border-radius:4px;font-size:.85rem;letter-spacing:.5px;z-index:999;transform:translateY(100px);opacity:0;transition:all .3s;font-family:'Barlow Condensed',sans-serif;font-weight:600}
+  .toast.show{transform:translateY(0);opacity:1}
+  .toast.error{border-color:#ff444444;color:#ff8888}
+
+  /* Progress */
+  .progress-bar{background:#FEDA8C18;border-radius:2px;height:4px;margin-top:.5rem;overflow:hidden;display:none}
+  .progress-fill{background:var(--dorado);height:100%;width:0%;transition:width .3s}
+
+  /* Views */
+  .view{display:none}
+  .view.active{display:block}
+
+  /* Empty state */
+  .empty-state{text-align:center;padding:3rem;color:#ffffff22;font-size:.9rem;letter-spacing:1px;text-transform:uppercase}
+
+  @media(max-width:768px){
+    .sidebar{transform:translateX(-100%)}
+    .main{margin-left:0}
+    .form-grid{grid-template-columns:1fr}
+    .config-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">JUJONES TV</div>
+    <div class="label">Panel Admin</div>
+  </div>
+  <div class="nav-items">
+    <button class="nav-item active" onclick="showView('dashboard')" id="nav-dashboard">
+      <span class="icon">📊</span> Dashboard
+    </button>
+    <button class="nav-item" onclick="showView('partidos')" id="nav-partidos">
+      <span class="icon">⚽</span> Galería / Partidos
+    </button>
+    <button class="nav-item" onclick="showView('articulos')" id="nav-articulos">
+      <span class="icon">📝</span> Artículos
+    </button>
+    <button class="nav-item" onclick="showView('config')" id="nav-config">
+      <span class="icon">⚙️</span> Configuración
+    </button>
+  </div>
+  <div class="sidebar-bottom">
+    <a class="view-site" href="/" target="_blank">Ver web pública →</a>
+    <button class="btn-logout" onclick="logout()">Cerrar sesión</button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-user" id="topbar-user">Admin</div>
+  </div>
+  <div class="content">
+
+    <!-- ─── DASHBOARD ─── -->
+    <div class="view active" id="view-dashboard">
+      <div class="stats-row" id="dash-stats">
+        <div class="stat-card"><div class="stat-card-num" id="ds-partidos">—</div><div class="stat-card-label">Partidos</div></div>
+        <div class="stat-card"><div class="stat-card-num" id="ds-fotos">—</div><div class="stat-card-label">Fotos totales</div></div>
+        <div class="stat-card"><div class="stat-card-num" id="ds-articulos">—</div><div class="stat-card-label">Artículos</div></div>
+        <div class="stat-card"><div class="stat-card-num" id="ds-pub">—</div><div class="stat-card-label">Publicados</div></div>
+      </div>
+      <div style="background:var(--azul2);border:1px solid #FEDA8C14;border-radius:5px;padding:2rem">
+        <h2 style="font-family:'Russo One',sans-serif;font-size:1rem;letter-spacing:1px;color:var(--dorado);margin-bottom:1rem;text-transform:uppercase">Accesos rápidos</h2>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="showView('partidos');showSubview('nuevo-partido')">+ Nuevo partido</button>
+          <button class="btn btn-ghost" onclick="showView('articulos');showSubview('nuevo-articulo')">+ Nuevo artículo</button>
+          <button class="btn btn-ghost" onclick="showView('config')">⚙ Editar stats</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PARTIDOS ─── -->
+    <div class="view" id="view-partidos">
+
+      <!-- Lista partidos -->
+      <div id="sv-lista-partidos">
+        <div class="section-header">
+          <h2>Partidos / Galería</h2>
+          <button class="btn btn-primary" onclick="showSubview('nuevo-partido')">+ Nuevo partido</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Partido</th><th>Fecha</th><th>Fotos</th><th>Portada</th><th></th></tr></thead>
+            <tbody id="tabla-partidos"><tr><td colspan="5" class="empty-state">Cargando...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Nuevo partido -->
+      <div id="sv-nuevo-partido" style="display:none">
+        <div class="section-header">
+          <h2>Nuevo partido</h2>
+          <button class="btn btn-ghost" onclick="showSubview('lista-partidos')">← Volver</button>
+        </div>
+        <div class="form-card">
+          <div class="form-grid">
+            <div class="form-row">
+              <label>ID del partido</label>
+              <input type="text" id="np-id" placeholder="recreativo-vs-betis">
+              <div class="hint">Solo minúsculas, números y guiones. Se usa en la URL.</div>
+            </div>
+            <div class="form-row">
+              <label>Título</label>
+              <input type="text" id="np-titulo" placeholder="Recreativo vs Betis">
+            </div>
+            <div class="form-row">
+              <label>Fecha</label>
+              <input type="text" id="np-fecha" placeholder="28/03/2026">
+            </div>
+            <div class="form-row">
+              <label>Descripción</label>
+              <input type="text" id="np-desc" placeholder="Breve descripción del partido">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="crearPartido()">Crear partido</button>
+            <button class="btn btn-ghost" onclick="showSubview('lista-partidos')">Cancelar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Editar partido (fotos) -->
+      <div id="sv-editar-partido" style="display:none">
+        <div class="section-header">
+          <h2 id="ep-titulo">Editar partido</h2>
+          <button class="btn btn-ghost" onclick="showSubview('lista-partidos')">← Volver</button>
+        </div>
+        <div class="form-card" style="margin-bottom:1.5rem">
+          <div class="form-grid">
+            <div class="form-row">
+              <label>Título</label>
+              <input type="text" id="ep-input-titulo">
+            </div>
+            <div class="form-row">
+              <label>Fecha</label>
+              <input type="text" id="ep-input-fecha">
+            </div>
+            <div class="form-row full">
+              <label>Descripción</label>
+              <input type="text" id="ep-input-desc">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="guardarPartido()">Guardar cambios</button>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h2>Fotos <span id="ep-count" style="color:#ffffff33;font-size:.8rem"></span></h2>
+        </div>
+        <div class="form-card">
+          <div class="upload-zone" id="upload-zone">
+            <input type="file" id="fotos-input" multiple accept="image/*" onchange="subirFotos()">
+            <div class="uz-icon">📷</div>
+            <div class="uz-text">Arrastra fotos aquí o haz clic para seleccionar</div>
+            <div class="uz-sub">JPG, PNG, WEBP · Máx. 20MB por foto</div>
+          </div>
+          <div class="progress-bar" id="upload-progress"><div class="progress-fill" id="upload-fill"></div></div>
+          <div class="fotos-preview" id="fotos-preview"></div>
+        </div>
+      </div>
+
+    </div><!-- /view-partidos -->
+
+    <!-- ─── ARTÍCULOS ─── -->
+    <div class="view" id="view-articulos">
+
+      <!-- Lista -->
+      <div id="sv-lista-articulos">
+        <div class="section-header">
+          <h2>Artículos</h2>
+          <button class="btn btn-primary" onclick="showSubview('nuevo-articulo')">+ Nuevo artículo</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Título</th><th>Estado</th><th>Fecha</th><th></th></tr></thead>
+            <tbody id="tabla-articulos"><tr><td colspan="4" class="empty-state">Cargando...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Nuevo / editar artículo -->
+      <div id="sv-nuevo-articulo" style="display:none">
+        <div class="section-header">
+          <h2 id="art-form-title">Nuevo artículo</h2>
+          <button class="btn btn-ghost" onclick="showSubview('lista-articulos');cargarArticulos()">← Volver</button>
+        </div>
+        <div class="form-card">
+          <input type="hidden" id="art-id">
+          <div class="form-row">
+            <label>Título</label>
+            <input type="text" id="art-titulo" placeholder="Título del artículo">
+          </div>
+          <div class="form-row">
+            <label>Contenido</label>
+            <textarea id="art-contenido" placeholder="Escribe el contenido aquí..." style="min-height:200px"></textarea>
+          </div>
+          <div class="form-row">
+            <label>Imagen destacada</label>
+            <input type="file" id="art-imagen" accept="image/*" style="padding:.4rem">
+          </div>
+          <div class="form-row">
+            <label>Estado</label>
+            <select id="art-publicado">
+              <option value="0">Borrador</option>
+              <option value="1">Publicado</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="guardarArticulo()">Guardar artículo</button>
+            <button class="btn btn-ghost" onclick="showSubview('lista-articulos');cargarArticulos()">Cancelar</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /view-articulos -->
+
+    <!-- ─── CONFIGURACIÓN ─── -->
+    <div class="view" id="view-config">
+      <div class="section-header"><h2>Configuración</h2></div>
+
+      <div class="form-card" style="margin-bottom:1.5rem">
+        <h3 style="font-family:'Russo One',sans-serif;font-size:.9rem;color:var(--dorado);letter-spacing:1px;text-transform:uppercase;margin-bottom:1.2rem">Estadísticas del hero</h3>
+        <div class="config-grid">
+          <div class="form-row"><label>Vídeos producidos</label><input type="text" id="cfg-videos" placeholder="+120"></div>
+          <div class="form-row"><label>Clubes y marcas</label><input type="text" id="cfg-clubes" placeholder="35"></div>
+          <div class="form-row"><label>Reproducciones</label><input type="text" id="cfg-repro" placeholder="4M+"></div>
+          <div class="form-row"><label>% Fútbol puro</label><input type="text" id="cfg-pct" placeholder="100%"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="guardarConfig()">Guardar cambios</button>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <h3 style="font-family:'Russo One',sans-serif;font-size:.9rem;color:var(--dorado);letter-spacing:1px;text-transform:uppercase;margin-bottom:1.2rem">YouTube</h3>
+        <div class="form-row"><label>Channel ID</label><input type="text" id="cfg-ytid" placeholder="UCqQhqzgZnTCtHaxCFv6wRhw"></div>
+        <div class="form-row"><label>Handle (sin @)</label><input type="text" id="cfg-ythandle" placeholder="jujonestv"></div>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="guardarConfig()">Guardar cambios</button>
+        </div>
+      </div>
+    </div><!-- /view-config -->
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+var currentPartidoId = null;
+var currentPartidoPortada = null;
+
+// ─── Navigation ────────────────────────────────────────────────────────────────
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  var titles = { dashboard: 'Dashboard', partidos: 'Galería / Partidos', articulos: 'Artículos', config: 'Configuración' };
+  document.getElementById('topbar-title').textContent = titles[name] || name;
+
+  if (name === 'dashboard') cargarDashboard();
+  if (name === 'partidos') { showSubview('lista-partidos'); cargarPartidos(); }
+  if (name === 'articulos') { showSubview('lista-articulos'); cargarArticulos(); }
+  if (name === 'config') cargarConfig();
+}
+
+function showSubview(name) {
+  // Hide all subviews in current view
+  document.querySelectorAll('[id^="sv-"]').forEach(el => el.style.display = 'none');
+  var el = document.getElementById('sv-' + name);
+  if (el) el.style.display = 'block';
+}
+
+// ─── Toast ─────────────────────────────────────────────────────────────────────
+function toast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type === 'error' ? ' error' : '');
+  setTimeout(() => { t.classList.remove('show'); }, 3000);
+}
+
+// ─── Auth ──────────────────────────────────────────────────────────────────────
+fetch('/api/auth/me').then(r => r.json()).then(d => {
+  if (!d.loggedIn) window.location.href = '/admin/login';
+  else document.getElementById('topbar-user').textContent = d.username;
+});
+
+function logout() {
+  fetch('/api/auth/logout', { method: 'POST' })
+    .then(() => window.location.href = '/admin/login');
+}
+
+// ─── Dashboard ─────────────────────────────────────────────────────────────────
+function cargarDashboard() {
+  Promise.all([
+    fetch('/api/partidos').then(r => r.json()),
+    fetch('/api/admin/articulos').then(r => r.json())
+  ]).then(([partidos, articulos]) => {
+    var totalFotos = partidos.reduce((s, p) => s + (p.num_fotos || 0), 0);
+    var pubCount = articulos.filter(a => a.publicado).length;
+    document.getElementById('ds-partidos').textContent = partidos.length;
+    document.getElementById('ds-fotos').textContent = totalFotos;
+    document.getElementById('ds-articulos').textContent = articulos.length;
+    document.getElementById('ds-pub').textContent = pubCount;
+  }).catch(() => {});
+}
+
+// ─── Partidos ──────────────────────────────────────────────────────────────────
+function cargarPartidos() {
+  fetch('/api/partidos').then(r => r.json()).then(partidos => {
+    var tbody = document.getElementById('tabla-partidos');
+    if (!partidos.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No hay partidos. Crea el primero.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = partidos.map(p => `
+      <tr>
+        <td class="title-cell">${p.titulo}</td>
+        <td>${p.fecha || '—'}</td>
+        <td>${p.num_fotos || 0}</td>
+        <td>${p.portada ? '✅' : '—'}</td>
+        <td><div class="td-actions">
+          <button class="btn btn-ghost btn-sm" onclick="editarPartido('${p.id}')">✏️ Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="eliminarPartido('${p.id}')">🗑</button>
+        </div></td>
+      </tr>
+    `).join('');
+  });
+}
+
+function crearPartido() {
+  var id = document.getElementById('np-id').value.trim();
+  var titulo = document.getElementById('np-titulo').value.trim();
+  var fecha = document.getElementById('np-fecha').value.trim();
+  var desc = document.getElementById('np-desc').value.trim();
+
+  if (!id || !titulo) { toast('ID y título son obligatorios', 'error'); return; }
+
+  fetch('/api/partidos', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, titulo, fecha, descripcion: desc })
+  }).then(r => r.json()).then(d => {
+    if (d.ok) {
+      toast('Partido creado ✓');
+      document.getElementById('np-id').value = '';
+      document.getElementById('np-titulo').value = '';
+      document.getElementById('np-fecha').value = '';
+      document.getElementById('np-desc').value = '';
+      editarPartido(id);
+    } else {
+      toast(d.error || 'Error al crear', 'error');
+    }
+  }).catch(() => toast('Error de red', 'error'));
+}
+
+function editarPartido(id) {
+  currentPartidoId = id;
+  fetch('/api/partidos/' + id).then(r => r.json()).then(p => {
+    document.getElementById('ep-titulo').textContent = p.titulo;
+    document.getElementById('ep-input-titulo').value = p.titulo;
+    document.getElementById('ep-input-fecha').value = p.fecha || '';
+    document.getElementById('ep-input-desc').value = p.descripcion || '';
+    currentPartidoPortada = p.portada;
+    renderFotos(p.fotos, id, p.portada);
+    showSubview('editar-partido');
+  });
+}
+
+function guardarPartido() {
+  var titulo = document.getElementById('ep-input-titulo').value.trim();
+  var fecha = document.getElementById('ep-input-fecha').value.trim();
+  var desc = document.getElementById('ep-input-desc').value.trim();
+
+  fetch('/api/partidos/' + currentPartidoId, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ titulo, fecha, descripcion: desc, portada: currentPartidoPortada })
+  }).then(r => r.json()).then(d => {
+    if (d.ok) toast('Guardado ✓');
+    else toast(d.error, 'error');
+  });
+}
+
+function eliminarPartido(id) {
+  if (!confirm('¿Eliminar el partido y todas sus fotos? Esta acción no se puede deshacer.')) return;
+  fetch('/api/partidos/' + id, { method: 'DELETE' })
+    .then(r => r.json()).then(d => {
+      if (d.ok) { toast('Partido eliminado'); cargarPartidos(); }
+      else toast(d.error, 'error');
+    });
+}
+
+function renderFotos(fotos, partidoId, portada) {
+  document.getElementById('ep-count').textContent = fotos.length + ' fotos';
+  var preview = document.getElementById('fotos-preview');
+  preview.innerHTML = fotos.map(f => `
+    <div class="foto-thumb" id="ft-${f.id}">
+      <img src="/uploads/galeria/${partidoId}/${f.filename}" loading="lazy" alt="">
+      <button class="ft-del" onclick="eliminarFoto(${f.id})" title="Eliminar">✕</button>
+      <button class="ft-portada ${f.filename === portada ? 'active' : ''}" onclick="setPortada(${f.id})" title="Usar como portada">★</button>
+    </div>
+  `).join('');
+}
+
+function subirFotos() {
+  var files = document.getElementById('fotos-input').files;
+  if (!files.length) return;
+
+  var formData = new FormData();
+  for (var i = 0; i < files.length; i++) formData.append('fotos', files[i]);
+
+  var progress = document.getElementById('upload-progress');
+  var fill = document.getElementById('upload-fill');
+  progress.style.display = 'block';
+  fill.style.width = '10%';
+
+  // Simulate progress
+  var pct = 10;
+  var timer = setInterval(() => { pct = Math.min(pct + 10, 85); fill.style.width = pct + '%'; }, 300);
+
+  fetch('/api/partidos/' + currentPartidoId + '/fotos', {
+    method: 'POST',
+    body: formData
+  }).then(r => r.json()).then(d => {
+    clearInterval(timer);
+    fill.style.width = '100%';
+    setTimeout(() => { progress.style.display = 'none'; fill.style.width = '0%'; }, 600);
+
+    if (d.ok) {
+      toast(d.count + ' fotos subidas ✓');
+      editarPartido(currentPartidoId); // refresh
+    } else {
+      toast(d.error || 'Error al subir', 'error');
+    }
+  }).catch(() => {
+    clearInterval(timer);
+    progress.style.display = 'none';
+    toast('Error de red', 'error');
+  });
+}
+
+function eliminarFoto(id) {
+  if (!confirm('¿Eliminar esta foto?')) return;
+  fetch('/api/fotos/' + id, { method: 'DELETE' })
+    .then(r => r.json()).then(d => {
+      if (d.ok) {
+        document.getElementById('ft-' + id)?.remove();
+        toast('Foto eliminada');
+      } else toast(d.error, 'error');
+    });
+}
+
+function setPortada(id) {
+  fetch('/api/fotos/' + id + '/portada', { method: 'PUT' })
+    .then(r => r.json()).then(d => {
+      if (d.ok) {
+        document.querySelectorAll('.ft-portada').forEach(b => b.classList.remove('active'));
+        document.querySelector('#ft-' + id + ' .ft-portada')?.classList.add('active');
+        toast('Portada actualizada ✓');
+      }
+    });
+}
+
+// Drag & drop
+var uz = document.getElementById('upload-zone');
+uz.addEventListener('dragover', e => { e.preventDefault(); uz.classList.add('drag'); });
+uz.addEventListener('dragleave', () => uz.classList.remove('drag'));
+uz.addEventListener('drop', e => {
+  e.preventDefault();
+  uz.classList.remove('drag');
+  var dt = e.dataTransfer;
+  if (dt.files.length) {
+    document.getElementById('fotos-input').files = dt.files;
+    subirFotos();
+  }
+});
+
+// ─── Artículos ─────────────────────────────────────────────────────────────────
+function cargarArticulos() {
+  fetch('/api/admin/articulos').then(r => r.json()).then(arts => {
+    var tbody = document.getElementById('tabla-articulos');
+    if (!arts.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No hay artículos.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = arts.map(a => `
+      <tr>
+        <td class="title-cell">${a.titulo}</td>
+        <td><span class="badge ${a.publicado ? 'badge-pub' : 'badge-draft'}">${a.publicado ? 'Publicado' : 'Borrador'}</span></td>
+        <td>${a.created_at ? a.created_at.split(' ')[0] : '—'}</td>
+        <td><div class="td-actions">
+          <button class="btn btn-ghost btn-sm" onclick="editarArticulo(${a.id})">✏️ Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="eliminarArticulo(${a.id})">🗑</button>
+        </div></td>
+      </tr>
+    `).join('');
+  });
+}
+
+function editarArticulo(id) {
+  fetch('/api/admin/articulos').then(r => r.json()).then(arts => {
+    var a = arts.find(x => x.id === id);
+    if (!a) return;
+    document.getElementById('art-id').value = a.id;
+    document.getElementById('art-form-title').textContent = 'Editar artículo';
+    document.getElementById('art-titulo').value = a.titulo;
+    document.getElementById('art-contenido').value = a.contenido || '';
+    document.getElementById('art-publicado').value = a.publicado ? '1' : '0';
+    showSubview('nuevo-articulo');
+  });
+}
+
+function guardarArticulo() {
+  var id = document.getElementById('art-id').value;
+  var titulo = document.getElementById('art-titulo').value.trim();
+  var contenido = document.getElementById('art-contenido').value;
+  var publicado = document.getElementById('art-publicado').value;
+  var imagenFile = document.getElementById('art-imagen').files[0];
+
+  if (!titulo) { toast('El título es obligatorio', 'error'); return; }
+
+  var formData = new FormData();
+  formData.append('titulo', titulo);
+  formData.append('contenido', contenido);
+  formData.append('publicado', publicado);
+  if (imagenFile) formData.append('imagen', imagenFile);
+
+  var method = id ? 'PUT' : 'POST';
+  var url = id ? '/api/articulos/' + id : '/api/articulos';
+
+  fetch(url, { method, body: formData })
+    .then(r => r.json()).then(d => {
+      if (d.ok) {
+        toast('Artículo guardado ✓');
+        document.getElementById('art-id').value = '';
+        document.getElementById('art-titulo').value = '';
+        document.getElementById('art-contenido').value = '';
+        document.getElementById('art-imagen').value = '';
+        document.getElementById('art-publicado').value = '0';
+        document.getElementById('art-form-title').textContent = 'Nuevo artículo';
+        cargarArticulos();
+        showSubview('lista-articulos');
+      } else toast(d.error || 'Error', 'error');
+    }).catch(() => toast('Error de red', 'error'));
+}
+
+function eliminarArticulo(id) {
+  if (!confirm('¿Eliminar este artículo?')) return;
+  fetch('/api/articulos/' + id, { method: 'DELETE' })
+    .then(r => r.json()).then(d => {
+      if (d.ok) { toast('Artículo eliminado'); cargarArticulos(); }
+      else toast(d.error, 'error');
+    });
+}
+
+// ─── Config ────────────────────────────────────────────────────────────────────
+function cargarConfig() {
+  fetch('/api/config').then(r => r.json()).then(cfg => {
+    document.getElementById('cfg-videos').value = cfg.stat_videos || '';
+    document.getElementById('cfg-clubes').value = cfg.stat_clubes || '';
+    document.getElementById('cfg-repro').value = cfg.stat_reproducciones || '';
+    document.getElementById('cfg-pct').value = cfg.stat_porcentaje || '';
+    document.getElementById('cfg-ytid').value = cfg.youtube_channel_id || '';
+    document.getElementById('cfg-ythandle').value = cfg.youtube_handle || '';
+  });
+}
+
+function guardarConfig() {
+  fetch('/api/config', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      stat_videos: document.getElementById('cfg-videos').value,
+      stat_clubes: document.getElementById('cfg-clubes').value,
+      stat_reproducciones: document.getElementById('cfg-repro').value,
+      stat_porcentaje: document.getElementById('cfg-pct').value,
+      youtube_channel_id: document.getElementById('cfg-ytid').value,
+      youtube_handle: document.getElementById('cfg-ythandle').value,
+    })
+  }).then(r => r.json()).then(d => {
+    if (d.ok) toast('Configuración guardada ✓');
+    else toast(d.error, 'error');
+  });
+}
+
+// ─── Init ──────────────────────────────────────────────────────────────────────
+cargarDashboard();
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin · Jujones TV</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--azul:#050539;--azul2:#080860;--dorado:#FEDA8C;--dorado-dark:#e8c46e;--blanco:#fff}
+  body{background:var(--azul);color:var(--blanco);font-family:'Barlow Condensed',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  body::before{content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:600px;height:600px;background:radial-gradient(circle,#FEDA8C08 0%,transparent 65%);pointer-events:none}
+
+  .login-box{background:var(--azul2);border:1px solid #FEDA8C20;border-radius:8px;padding:3rem 2.5rem;width:100%;max-width:400px;position:relative;z-index:1}
+  .login-logo{font-family:'Russo One',sans-serif;font-size:1.6rem;letter-spacing:3px;color:var(--dorado);text-align:center;margin-bottom:.4rem}
+  .login-sub{text-align:center;font-size:.75rem;color:#ffffff33;letter-spacing:2px;text-transform:uppercase;margin-bottom:2.5rem}
+  .form-row{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.2rem}
+  .form-row label{font-size:.72rem;color:#ffffff44;letter-spacing:2px;text-transform:uppercase;font-weight:700}
+  .form-row input{background:var(--azul);border:1px solid #FEDA8C18;border-radius:3px;padding:.75rem 1rem;color:var(--blanco);font-family:'Barlow Condensed',sans-serif;font-size:1rem;outline:none;transition:border-color .2s;width:100%}
+  .form-row input:focus{border-color:#FEDA8C55}
+  .btn-login{background:var(--dorado);color:var(--azul);width:100%;padding:.85rem;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1rem;letter-spacing:2px;text-transform:uppercase;border:none;cursor:pointer;border-radius:3px;margin-top:.5rem;transition:background .2s}
+  .btn-login:hover{background:var(--dorado-dark)}
+  .error-msg{background:#ff444418;border:1px solid #ff444444;color:#ff8888;font-size:.85rem;padding:.65rem 1rem;border-radius:3px;margin-bottom:1rem;display:none}
+  .back-link{text-align:center;margin-top:1.5rem}
+  .back-link a{color:#ffffff22;font-size:.75rem;letter-spacing:1px;text-decoration:none;text-transform:uppercase;transition:color .2s}
+  .back-link a:hover{color:var(--dorado)}
+</style>
+</head>
+<body>
+<div class="login-box">
+  <div class="login-logo">JUJONES TV</div>
+  <div class="login-sub">Panel de administración</div>
+  <div class="error-msg" id="err">Usuario o contraseña incorrectos.</div>
+  <div class="form-row">
+    <label>Usuario</label>
+    <input type="text" id="username" placeholder="admin" autocomplete="username">
+  </div>
+  <div class="form-row">
+    <label>Contraseña</label>
+    <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+  </div>
+  <button class="btn-login" onclick="login()">Entrar</button>
+  <div class="back-link"><a href="/">← Volver a la web</a></div>
+</div>
+<script>
+function login() {
+  var u = document.getElementById('username').value;
+  var p = document.getElementById('password').value;
+  document.getElementById('err').style.display = 'none';
+
+  fetch('/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: u, password: p })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.ok) {
+      window.location.href = '/admin';
+    } else {
+      document.getElementById('err').textContent = data.error || 'Error al iniciar sesión';
+      document.getElementById('err').style.display = 'block';
+    }
+  })
+  .catch(() => {
+    document.getElementById('err').textContent = 'Error de conexión.';
+    document.getElementById('err').style.display = 'block';
+  });
+}
+</script>
+</body>
+</html>

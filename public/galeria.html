@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galería · Jujones TV</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--azul:#050539;--azul2:#080860;--azul3:#0b0b72;--dorado:#FEDA8C;--dorado-dark:#e8c46e;--blanco:#FFFFFF}
+  body{background:var(--azul);color:var(--blanco);font-family:'Barlow Condensed',sans-serif;overflow-x:hidden}
+
+  nav{display:flex;justify-content:space-between;align-items:center;padding:1.1rem 2.5rem;border-bottom:1px solid #FEDA8C1a;position:sticky;top:0;z-index:99;background:var(--azul)}
+  .logo-wrap{display:flex;align-items:center;gap:.75rem;text-decoration:none}
+  .logo-img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+  .logo-text{font-family:'Russo One',sans-serif;font-size:1.45rem;letter-spacing:3px;color:var(--dorado)}
+  nav ul{display:flex;gap:2rem;list-style:none}
+  nav ul a{color:#ffffff55;font-size:.85rem;font-weight:700;letter-spacing:2px;text-decoration:none;text-transform:uppercase;transition:color .2s}
+  nav ul a:hover,nav ul a.active{color:var(--dorado)}
+  .cta-nav{background:var(--dorado);color:var(--azul)!important;padding:.45rem 1.2rem;border-radius:3px;font-weight:700!important}
+
+  .page-header{padding:4rem 2.5rem 3rem;border-bottom:1px solid #FEDA8C10}
+  .section-label{color:var(--dorado);font-size:.7rem;letter-spacing:3px;text-transform:uppercase;font-weight:700;margin-bottom:.6rem}
+  .section-title{font-family:'Russo One',sans-serif;font-size:clamp(2.5rem,6vw,5rem);letter-spacing:1px;line-height:1;text-transform:uppercase}
+  .section-sub{color:#ffffff44;font-size:1rem;max-width:480px;line-height:1.6;margin-top:.6rem;font-weight:400}
+
+  /* LISTA DE PARTIDOS */
+  .partidos-view{padding:3rem 2.5rem}
+  .partidos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem}
+  .partido-card{background:var(--azul2);border:1px solid #FEDA8C14;border-radius:5px;overflow:hidden;cursor:pointer;transition:border-color .25s,transform .2s;text-decoration:none;display:block}
+  .partido-card:hover{border-color:#FEDA8C55;transform:translateY(-4px)}
+  .partido-card-img{width:100%;height:210px;object-fit:cover;display:block;background:var(--azul3)}
+  .partido-card-img-placeholder{width:100%;height:210px;background:var(--azul3);display:flex;align-items:center;justify-content:center;font-size:3rem}
+  .partido-card-body{padding:1.3rem 1.6rem}
+  .partido-card-title{font-family:'Russo One',sans-serif;font-size:1rem;color:var(--blanco);letter-spacing:.5px;text-transform:uppercase;margin-bottom:.3rem}
+  .partido-card-meta{font-size:.8rem;color:#ffffff33;letter-spacing:1px}
+  .badge-count{display:inline-block;background:#FEDA8C18;border:1px solid #FEDA8C33;color:var(--dorado);font-size:.7rem;letter-spacing:1px;padding:.15rem .5rem;border-radius:2px;margin-left:.5rem}
+
+  /* DETALLE PARTIDO */
+  .detalle-view{display:none;padding:2rem 2.5rem 4rem}
+  .back-btn{display:inline-flex;align-items:center;gap:.5rem;color:#ffffff44;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;cursor:pointer;border:none;background:none;padding:0;margin-bottom:2rem;transition:color .2s}
+  .back-btn:hover{color:var(--dorado)}
+  .detalle-header{margin-bottom:2rem}
+  .detalle-titulo{font-family:'Russo One',sans-serif;font-size:clamp(1.8rem,4vw,3.2rem);text-transform:uppercase;letter-spacing:1px}
+  .detalle-meta{font-size:.9rem;color:#ffffff33;margin-top:.4rem;letter-spacing:1px}
+  .detalle-desc{font-size:1rem;color:#ffffff66;margin-top:.6rem;line-height:1.6;max-width:600px}
+
+  .fotos-grid{columns:3;column-gap:1rem;gap:1rem}
+  .foto-item{break-inside:avoid;margin-bottom:1rem;border-radius:4px;overflow:hidden;cursor:pointer;position:relative;transition:opacity .2s}
+  .foto-item:hover{opacity:.85}
+  .foto-item img{width:100%;display:block;border-radius:4px}
+
+  /* LIGHTBOX */
+  .lightbox{display:none;position:fixed;inset:0;background:rgba(5,5,57,.96);z-index:999;align-items:center;justify-content:center;flex-direction:column}
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:90vw;max-height:82vh;object-fit:contain;border-radius:4px}
+  .lb-nav{position:absolute;top:50%;transform:translateY(-50%);background:#FEDA8C22;border:1px solid #FEDA8C33;color:var(--dorado);font-size:1.5rem;width:48px;height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:3px;transition:background .2s;user-select:none}
+  .lb-nav:hover{background:#FEDA8C44}
+  .lb-prev{left:1.5rem}
+  .lb-next{right:1.5rem}
+  .lb-close{position:absolute;top:1rem;right:1rem;background:#FEDA8C22;border:1px solid #FEDA8C33;color:var(--dorado);font-size:1rem;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:3px;font-family:'Russo One',sans-serif}
+  .lb-counter{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);font-size:.8rem;color:#ffffff44;letter-spacing:2px}
+
+  .loading{text-align:center;padding:4rem;color:#ffffff22;letter-spacing:2px;text-transform:uppercase;font-size:.9rem}
+  .empty{color:#ffffff22;font-size:1rem;padding:3rem 0}
+
+  footer{background:#020215;padding:2rem 2.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;border-top:1px solid #FEDA8C0a}
+  .footer-logo{font-family:'Russo One',sans-serif;font-size:1.1rem;letter-spacing:3px;color:var(--dorado)}
+  footer p{font-size:.78rem;color:#ffffff1a;font-weight:400}
+
+  @media(max-width:768px){
+    nav ul{display:none}
+    .fotos-grid{columns:2}
+    .page-header,.partidos-view,.detalle-view{padding-left:1.5rem;padding-right:1.5rem}
+    .partidos-grid{grid-template-columns:1fr}
+    .lb-nav{display:none}
+  }
+  @media(max-width:480px){
+    .fotos-grid{columns:1}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo-wrap" href="/">
+    <img src="/logo.png" class="logo-img" alt="Jujones TV" onerror="this.style.display='none'">
+    <span class="logo-text">JUJONES TV</span>
+  </a>
+  <ul>
+    <li><a href="/#directo">En directo</a></li>
+    <li><a href="/#servicios">Servicios</a></li>
+    <li><a href="/galeria" class="active">Galería</a></li>
+    <li><a href="/#contacto">Contacto</a></li>
+    <li><a class="cta-nav" href="/#contacto">Contrátanos</a></li>
+  </ul>
+</nav>
+
+<div class="page-header">
+  <div class="section-label">Nuestro trabajo</div>
+  <div class="section-title" id="page-title">Galería</div>
+  <p class="section-sub" id="page-sub">Todos los partidos y eventos que hemos cubierto.</p>
+</div>
+
+<!-- Lista de partidos -->
+<div class="partidos-view" id="partidos-view">
+  <div class="loading" id="loading-partidos">Cargando partidos...</div>
+  <div class="partidos-grid" id="partidos-grid" style="display:none"></div>
+</div>
+
+<!-- Detalle de un partido -->
+<div class="detalle-view" id="detalle-view">
+  <button class="back-btn" onclick="volverALista()">← Volver a galería</button>
+  <div class="detalle-header">
+    <div class="detalle-titulo" id="detalle-titulo"></div>
+    <div class="detalle-meta" id="detalle-meta"></div>
+    <div class="detalle-desc" id="detalle-desc"></div>
+  </div>
+  <div class="fotos-grid" id="fotos-grid"></div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" onclick="closeLightbox()">✕</button>
+  <span class="lb-nav lb-prev" onclick="lbMove(-1)">‹</span>
+  <img id="lb-img" src="" alt="">
+  <span class="lb-nav lb-next" onclick="lbMove(1)">›</span>
+  <div class="lb-counter" id="lb-counter"></div>
+</div>
+
+<footer>
+  <div class="footer-logo">JUJONES TV</div>
+  <p>© 2026 Jujones TV · Huelva, España</p>
+</footer>
+
+<script>
+var currentFotos = [];
+var lbIndex = 0;
+
+// ─── Load partidos ─────────────────────────────────────────────────────────────
+function cargarPartidos() {
+  fetch('/api/partidos')
+    .then(r => r.json())
+    .then(partidos => {
+      document.getElementById('loading-partidos').style.display = 'none';
+      var grid = document.getElementById('partidos-grid');
+      grid.style.display = 'grid';
+
+      if (!partidos.length) {
+        grid.innerHTML = '<p class="empty">No hay partidos aún. Pronto se añadirán más.</p>';
+        return;
+      }
+
+      partidos.forEach(p => {
+        var card = document.createElement('a');
+        card.className = 'partido-card';
+        card.href = '#' + p.id;
+        card.onclick = function(e) { e.preventDefault(); abrirPartido(p.id); };
+
+        var imgHtml = p.portada
+          ? '<img class="partido-card-img" src="/uploads/galeria/' + p.id + '/' + p.portada + '" alt="' + p.titulo + '" loading="lazy">'
+          : '<div class="partido-card-img-placeholder">⚽</div>';
+
+        card.innerHTML = imgHtml + '<div class="partido-card-body">' +
+          '<div class="partido-card-title">' + p.titulo + '</div>' +
+          '<div class="partido-card-meta">' + (p.fecha || '') +
+          '<span class="badge-count">' + (p.num_fotos || 0) + ' fotos</span></div>' +
+          '</div>';
+        grid.appendChild(card);
+      });
+    })
+    .catch(() => {
+      document.getElementById('loading-partidos').innerHTML = 'No se pudo cargar la galería.';
+    });
+}
+
+// ─── Abrir partido ─────────────────────────────────────────────────────────────
+function abrirPartido(id) {
+  history.pushState({}, '', '#' + id);
+  document.getElementById('partidos-view').style.display = 'none';
+  document.getElementById('detalle-view').style.display = 'block';
+  document.getElementById('fotos-grid').innerHTML = '<div class="loading">Cargando fotos...</div>';
+  document.getElementById('page-title').textContent = 'Galería';
+  document.getElementById('page-sub').textContent = '';
+
+  fetch('/api/partidos/' + id)
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById('detalle-titulo').textContent = data.titulo;
+      document.getElementById('detalle-meta').textContent = [data.fecha, data.fotos.length + ' fotos'].filter(Boolean).join(' · ');
+      document.getElementById('detalle-desc').textContent = data.descripcion || '';
+      document.getElementById('page-title').textContent = data.titulo;
+
+      currentFotos = data.fotos;
+      var grid = document.getElementById('fotos-grid');
+
+      if (!data.fotos.length) {
+        grid.innerHTML = '<p class="empty">No hay fotos en este partido todavía.</p>';
+        return;
+      }
+
+      grid.innerHTML = '';
+      data.fotos.forEach(function(f, i) {
+        var item = document.createElement('div');
+        item.className = 'foto-item';
+        item.onclick = function() { openLightbox(i); };
+        var img = document.createElement('img');
+        img.src = '/uploads/galeria/' + id + '/' + f.filename;
+        img.alt = data.titulo + ' - foto ' + (i + 1);
+        img.loading = 'lazy';
+        item.appendChild(img);
+        grid.appendChild(item);
+      });
+    })
+    .catch(() => {
+      document.getElementById('fotos-grid').innerHTML = '<p class="empty">No se pudieron cargar las fotos.</p>';
+    });
+}
+
+function volverALista() {
+  history.pushState({}, '', '/galeria');
+  document.getElementById('detalle-view').style.display = 'none';
+  document.getElementById('partidos-view').style.display = 'block';
+  document.getElementById('page-title').textContent = 'Galería';
+  document.getElementById('page-sub').textContent = 'Todos los partidos y eventos que hemos cubierto.';
+}
+
+// ─── Lightbox ──────────────────────────────────────────────────────────────────
+function openLightbox(i) {
+  lbIndex = i;
+  document.getElementById('lightbox').classList.add('open');
+  updateLightbox();
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+function lbMove(dir) {
+  lbIndex = (lbIndex + dir + currentFotos.length) % currentFotos.length;
+  updateLightbox();
+}
+function updateLightbox() {
+  var f = currentFotos[lbIndex];
+  // Get partido id from current hash
+  var id = location.hash.replace('#', '');
+  document.getElementById('lb-img').src = '/uploads/galeria/' + id + '/' + f.filename;
+  document.getElementById('lb-counter').textContent = (lbIndex + 1) + ' / ' + currentFotos.length;
+}
+document.getElementById('lightbox').addEventListener('click', function(e) {
+  if (e.target === this) closeLightbox();
+});
+document.addEventListener('keydown', function(e) {
+  if (!document.getElementById('lightbox').classList.contains('open')) return;
+  if (e.key === 'ArrowLeft') lbMove(-1);
+  if (e.key === 'ArrowRight') lbMove(1);
+  if (e.key === 'Escape') closeLightbox();
+});
+
+// ─── Init ──────────────────────────────────────────────────────────────────────
+cargarPartidos();
+var hash = location.hash.replace('#', '');
+if (hash) {
+  setTimeout(() => abrirPartido(hash), 100);
+}
+window.addEventListener('popstate', function() {
+  var h = location.hash.replace('#', '');
+  if (h) { abrirPartido(h); }
+  else { volverALista(); }
+});
+</script>
+</body>
+</html>
