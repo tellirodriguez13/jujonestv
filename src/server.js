@@ -4,7 +4,7 @@ const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
 
-const db = require('./db');
+const { initDB } = require('./db');
 const authRouter = require('./routes/auth');
 const apiRouter = require('./routes/api');
 const adminRouter = require('./routes/admin');
@@ -22,16 +22,15 @@ app.use((req, res, next) => {
   next();
 });
 
-// ─── Rate limiting global (sin dependencias externas) ────────────────────────
-const requestCounts = new Map(); // ip → { count, windowStart }
-const RATE_LIMIT = 120;          // peticiones por ventana
-const RATE_WINDOW = 60 * 1000;  // 1 minuto
+// ─── Rate limiting global ─────────────────────────────────────────────────────
+const requestCounts = new Map();
+const RATE_LIMIT = 120;
+const RATE_WINDOW = 60 * 1000;
 
 app.use((req, res, next) => {
   const ip = req.ip || req.connection.remoteAddress;
   const now = Date.now();
   const entry = requestCounts.get(ip) || { count: 0, windowStart: now };
-
   if (now - entry.windowStart > RATE_WINDOW) {
     entry.count = 1;
     entry.windowStart = now;
@@ -39,14 +38,12 @@ app.use((req, res, next) => {
     entry.count += 1;
   }
   requestCounts.set(ip, entry);
-
   if (entry.count > RATE_LIMIT) {
     return res.status(429).json({ error: 'Demasiadas peticiones. Espera un momento.' });
   }
   next();
 });
 
-// Limpiar el mapa cada 5 minutos para no acumular IPs viejas
 setInterval(() => {
   const now = Date.now();
   for (const [ip, entry] of requestCounts.entries()) {
@@ -54,7 +51,7 @@ setInterval(() => {
   }
 }, 5 * 60 * 1000);
 
-
+// ─── Middleware ───────────────────────────────────────────────────────────────
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -62,39 +59,33 @@ app.use(session({
   secret: process.env.SESSION_SECRET || 'jujonestv-secret-2026',
   resave: false,
   saveUninitialized: false,
-  cookie: { secure: false, maxAge: 24 * 60 * 60 * 1000 } // 24h
+  cookie: { secure: false, maxAge: 24 * 60 * 60 * 1000 }
 }));
 
-// Static files
+// ─── Static files ─────────────────────────────────────────────────────────────
 app.use(express.static(path.join(__dirname, '../public')));
 app.use('/uploads', express.static(path.join(__dirname, '../public/uploads')));
 
-// Routes
+// ─── Routes ───────────────────────────────────────────────────────────────────
 app.use('/api/auth', authRouter);
 app.use('/api', apiRouter);
 app.use('/admin', adminRouter);
 
-// Pages
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public/index.html'));
-});
+// ─── Pages ────────────────────────────────────────────────────────────────────
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, '../public/index.html')));
+app.get('/galeria', (req, res) => res.sendFile(path.join(__dirname, '../public/galeria.html')));
+app.get('/articulos', (req, res) => res.sendFile(path.join(__dirname, '../public/articulos.html')));
+app.get('/articulos/:slug', (req, res) => res.sendFile(path.join(__dirname, '../public/articulos.html')));
 
-app.get('/galeria', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public/galeria.html'));
-});
-
-app.get('/articulos', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public/articulos.html'));
-});
-
-app.get('/articulos/:slug', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public/articulos.html'));
-});
-
-// Start
-app.listen(PORT, () => {
-  console.log(`\n🎬 Jujones TV corriendo en http://localhost:${PORT}`);
-  console.log(`📊 Panel admin: http://localhost:${PORT}/admin`);
-  console.log(`📰 Artículos:   http://localhost:${PORT}/articulos`);
-  console.log(`🔑 Usuario: admin | Contraseña: jujonestv2026\n`);
-});
+// ─── Arranque: inicializar BD primero, luego escuchar ────────────────────────
+initDB()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`\n🎬 Jujones TV corriendo en http://localhost:${PORT}`);
+      console.log(`📊 Panel admin: http://localhost:${PORT}/admin`);
+    });
+  })
+  .catch(err => {
+    console.error('Error conectando a PostgreSQL:', err);
+    process.exit(1);
+  });
