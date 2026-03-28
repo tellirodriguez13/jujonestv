@@ -81,7 +81,7 @@ router.get('/config', (req, res) => {
 
 router.get('/articulos', (req, res) => {
   const articulos = db.prepare(
-    'SELECT id, titulo, slug, imagen, resumen, contenido, created_at FROM articulos WHERE publicado = 1 ORDER BY created_at DESC'
+    'SELECT id, titulo, slug, imagen, contenido, created_at FROM articulos WHERE publicado = 1 ORDER BY created_at DESC'
   ).all();
   res.json(articulos);
 });
