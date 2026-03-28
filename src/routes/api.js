@@ -4,7 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const bcrypt = require('bcryptjs');
 const db = require('../db');
-const { requireAuth, requireAdmin } = require('../middleware');
+const { requireAuth, requireAdmin, validateString, validateSlug, validatePublicado, validateFecha, validateConfig } = require('../middleware');
 
 const router = express.Router();
 
@@ -99,8 +99,17 @@ router.get('/articulos/:slug', (req, res) => {
 router.post('/partidos', requireAuth, (req, res) => {
   const { id, titulo, fecha, descripcion } = req.body;
   if (!id || !titulo) return res.status(400).json({ error: 'id y titulo son obligatorios' });
-  if (!/^[a-z0-9-]+$/.test(id)) {
-    return res.status(400).json({ error: 'El id solo puede contener minúsculas, números y guiones' });
+  if (!validateSlug(id)) {
+    return res.status(400).json({ error: 'El id solo puede contener minúsculas, números y guiones (máx. 100 caracteres)' });
+  }
+  if (!validateString(titulo, 200)) {
+    return res.status(400).json({ error: 'El título es inválido o demasiado largo (máx. 200 caracteres)' });
+  }
+  if (!validateFecha(fecha)) {
+    return res.status(400).json({ error: 'Formato de fecha inválido (se espera YYYY-MM-DD)' });
+  }
+  if (descripcion && !validateString(descripcion, 2000)) {
+    return res.status(400).json({ error: 'La descripción es demasiado larga (máx. 2000 caracteres)' });
   }
   try {
     db.prepare('INSERT INTO partidos (id, titulo, fecha, descripcion) VALUES (?, ?, ?, ?)').run(id, titulo, fecha || null, descripcion || null);
@@ -113,6 +122,18 @@ router.post('/partidos', requireAuth, (req, res) => {
 
 router.put('/partidos/:id', requireAuth, (req, res) => {
   const { titulo, fecha, descripcion, portada } = req.body;
+  if (titulo !== undefined && !validateString(titulo, 200)) {
+    return res.status(400).json({ error: 'El título es inválido o demasiado largo (máx. 200 caracteres)' });
+  }
+  if (!validateFecha(fecha)) {
+    return res.status(400).json({ error: 'Formato de fecha inválido' });
+  }
+  if (descripcion && !validateString(descripcion, 2000)) {
+    return res.status(400).json({ error: 'La descripción es demasiado larga (máx. 2000 caracteres)' });
+  }
+  if (portada && !validateString(portada, 300)) {
+    return res.status(400).json({ error: 'Valor de portada inválido' });
+  }
   db.prepare('UPDATE partidos SET titulo=?, fecha=?, descripcion=?, portada=? WHERE id=?').run(titulo, fecha || null, descripcion || null, portada || null, req.params.id);
   res.json({ ok: true });
 });
@@ -169,6 +190,15 @@ router.get('/admin/articulos', requireAuth, (req, res) => {
 router.post('/articulos', requireAuth, uploadArticulo.single('imagen'), (req, res) => {
   const { titulo, contenido, publicado } = req.body;
   if (!titulo) return res.status(400).json({ error: 'titulo es obligatorio' });
+  if (!validateString(titulo, 300)) {
+    return res.status(400).json({ error: 'El título es inválido o demasiado largo (máx. 300 caracteres)' });
+  }
+  if (!validatePublicado(publicado)) {
+    return res.status(400).json({ error: 'El campo publicado debe ser 0 o 1' });
+  }
+  if (contenido && typeof contenido !== 'string') {
+    return res.status(400).json({ error: 'Contenido inválido' });
+  }
 
   const slug = titulo
     .toLowerCase()
@@ -190,6 +220,15 @@ router.post('/articulos', requireAuth, uploadArticulo.single('imagen'), (req, re
 
 router.put('/articulos/:id', requireAuth, uploadArticulo.single('imagen'), (req, res) => {
   const { titulo, contenido, publicado } = req.body;
+  if (titulo !== undefined && !validateString(titulo, 300)) {
+    return res.status(400).json({ error: 'El título es inválido o demasiado largo (máx. 300 caracteres)' });
+  }
+  if (!validatePublicado(publicado)) {
+    return res.status(400).json({ error: 'El campo publicado debe ser 0 o 1' });
+  }
+  if (contenido !== undefined && typeof contenido !== 'string') {
+    return res.status(400).json({ error: 'Contenido inválido' });
+  }
   const imagen = req.file ? `/uploads/articulos/${req.file.filename}` : undefined;
   const articulo = db.prepare('SELECT * FROM articulos WHERE id = ?').get(req.params.id);
   if (!articulo) return res.status(404).json({ error: 'No encontrado' });
@@ -213,6 +252,11 @@ router.delete('/articulos/:id', requireAuth, (req, res) => {
 
 router.put('/config', requireAuth, (req, res) => {
   const updates = req.body;
+  if (!updates || typeof updates !== 'object' || Array.isArray(updates)) {
+    return res.status(400).json({ error: 'Body inválido' });
+  }
+  const error = validateConfig(updates);
+  if (error) return res.status(400).json({ error });
   const upsert = db.prepare('INSERT OR REPLACE INTO config (clave, valor) VALUES (?, ?)');
   Object.entries(updates).forEach(([k, v]) => upsert.run(k, String(v)));
   res.json({ ok: true });
@@ -230,6 +274,12 @@ router.get('/admin/usuarios', requireAuth, requireAdmin, (req, res) => {
 router.post('/admin/usuarios', requireAuth, requireAdmin, (req, res) => {
   const { username, password, role } = req.body;
   if (!username || !password) return res.status(400).json({ error: 'username y password son obligatorios' });
+  if (!validateString(username, 64) || !/^[a-zA-Z0-9_.-]+$/.test(username)) {
+    return res.status(400).json({ error: 'Username inválido (solo letras, números, _ . -; máx. 64 caracteres)' });
+  }
+  if (typeof password !== 'string' || password.length < 8 || password.length > 128) {
+    return res.status(400).json({ error: 'La contraseña debe tener entre 8 y 128 caracteres' });
+  }
 
   const validRoles = ['admin', 'redactor'];
   const userRole = validRoles.includes(role) ? role : 'redactor';
@@ -248,6 +298,9 @@ router.post('/admin/usuarios', requireAuth, requireAdmin, (req, res) => {
 // PUT /api/admin/usuarios/:id — editar usuario (contraseña o rol)
 router.put('/admin/usuarios/:id', requireAuth, requireAdmin, (req, res) => {
   const { password, role } = req.body;
+  if (password !== undefined && (typeof password !== 'string' || password.length < 8 || password.length > 128)) {
+    return res.status(400).json({ error: 'La contraseña debe tener entre 8 y 128 caracteres' });
+  }
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id);
   if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
 

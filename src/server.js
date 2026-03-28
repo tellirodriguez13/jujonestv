@@ -12,7 +12,49 @@ const adminRouter = require('./routes/admin');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware
+// ─── Cabeceras de seguridad ───────────────────────────────────────────────────
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.removeHeader('X-Powered-By');
+  next();
+});
+
+// ─── Rate limiting global (sin dependencias externas) ────────────────────────
+const requestCounts = new Map(); // ip → { count, windowStart }
+const RATE_LIMIT = 120;          // peticiones por ventana
+const RATE_WINDOW = 60 * 1000;  // 1 minuto
+
+app.use((req, res, next) => {
+  const ip = req.ip || req.connection.remoteAddress;
+  const now = Date.now();
+  const entry = requestCounts.get(ip) || { count: 0, windowStart: now };
+
+  if (now - entry.windowStart > RATE_WINDOW) {
+    entry.count = 1;
+    entry.windowStart = now;
+  } else {
+    entry.count += 1;
+  }
+  requestCounts.set(ip, entry);
+
+  if (entry.count > RATE_LIMIT) {
+    return res.status(429).json({ error: 'Demasiadas peticiones. Espera un momento.' });
+  }
+  next();
+});
+
+// Limpiar el mapa cada 5 minutos para no acumular IPs viejas
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, entry] of requestCounts.entries()) {
+    if (now - entry.windowStart > RATE_WINDOW * 5) requestCounts.delete(ip);
+  }
+}, 5 * 60 * 1000);
+
+
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
