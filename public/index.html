@@ -11,10 +11,10 @@
   body{background:var(--azul);color:var(--blanco);font-family:'Barlow Condensed',sans-serif;overflow-x:hidden}
 
   nav{display:flex;justify-content:space-between;align-items:center;padding:1.1rem 2.5rem;border-bottom:1px solid #FEDA8C1a;position:sticky;top:0;z-index:99;background:var(--azul)}
-  .logo-wrap{display:flex;align-items:center;gap:.75rem}
-  .logo-img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+  .logo-wrap{display:flex;align-items:center;gap:.75rem;text-decoration:none} /* Añadido reset de decoración */
+  .logo-img{width:45px;height:45px;border-radius:50%;object-fit:cover;border:2px solid var(--dorado); background-color: #fff;} /* Mejorado el estilo del logo */
   .logo-text{font-family:'Russo One',sans-serif;font-size:1.45rem;letter-spacing:3px;color:var(--dorado)}
-  nav ul{display:flex;gap:2rem;list-style:none}
+  nav ul{display:flex;gap:2rem;list-style:none;align-items:center} /* Alineación vertical */
   nav ul a{color:#ffffff55;font-size:.85rem;font-weight:700;letter-spacing:2px;text-decoration:none;text-transform:uppercase;transition:color .2s}
   nav ul a:hover{color:var(--dorado)}
   .cta-nav{background:var(--dorado);color:var(--azul)!important;padding:.45rem 1.2rem;border-radius:3px;font-weight:700!important}
@@ -82,7 +82,6 @@
   .step h4{font-family:'Russo One',sans-serif;font-size:1rem;letter-spacing:1px;color:var(--dorado);margin-bottom:.5rem;text-transform:uppercase}
   .step p{font-size:.92rem;color:#ffffff3a;line-height:1.6;font-weight:400}
 
-  /* NUEVOS ESTILOS PARA LA SECCIÓN DE ARTÍCULOS */
   .articulos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;margin-top:2rem}
   .articulo-card{background:var(--azul2);border:1px solid #FEDA8C14;border-radius:5px;padding:2rem;transition:border-color .25s,transform .2s;text-decoration:none;display:flex;flex-direction:column;gap:.8rem;height:100%}
   .articulo-card:hover{border-color:#FEDA8C44;transform:translateY(-4px)}
@@ -127,6 +126,7 @@
   .hero-social .social-label{font-size:.7rem;color:#ffffff33;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:.8rem}
 
   footer{background:#020215;padding:2rem 2.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;border-top:1px solid #FEDA8C0a}
+  .footer-logo-wrap{display:flex;align-items:center;gap:.5rem;text-decoration:none} /* Añadido para footer */
   .footer-logo{font-family:'Russo One',sans-serif;font-size:1.1rem;letter-spacing:3px;color:var(--dorado)}
   footer p{font-size:.78rem;color:#ffffff1a;font-weight:400}
   .footer-social{display:flex;gap:.6rem}
@@ -140,16 +140,18 @@
     .hero{padding:3rem 1.5rem 2rem}
     .section,.yt-section,.proceso,.contacto,.galeria-section{padding:3.5rem 1.5rem}
     .galeria-grid,.articulos-grid{grid-template-columns:1fr}
+    .logo-text{font-size:1.1rem;letter-spacing:1px;} /* Ajuste móvil */
+    .logo-img{width:35px;height:35px;}
   }
 </style>
 </head>
 <body>
 
 <nav>
-  <div class="logo-wrap">
-    <img src="/logo.png" class="logo-img" alt="Jujones TV" onerror="this.style.display='none'">
+  <a href="#" class="logo-wrap">
+    <img src="https://via.placeholder.com/150" class="logo-img" alt="Jujones TV Logo">
     <span class="logo-text">JUJONES TV</span>
-  </div>
+  </a>
   <ul>
     <li><a href="#directo">En directo</a></li>
     <li><a href="#servicios">Servicios</a></li>
@@ -328,7 +330,10 @@
 </section>
 
 <footer>
-  <div class="footer-logo">JUJONES TV</div>
+  <a href="#" class="footer-logo-wrap">
+     <img src="https://via.placeholder.com/150" class="logo-img" alt="Jujones TV Logo" style="width:30px; height:30px; border-width:1px;">
+     <div class="footer-logo">JUJONES TV</div>
+  </a>
   <div class="footer-social">
     <a class="social-link" href="https://instagram.com/jujones.tv" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2Zm0 1.5A4.25 4.25 0 0 0 3.5 7.75v8.5A4.25 4.25 0 0 0 7.75 20.5h8.5a4.25 4.25 0 0 0 4.25-4.25v-8.5A4.25 4.25 0 0 0 16.25 3.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 1.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm5.25-2.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"/></svg></a>
     <a class="social-link" href="https://x.com/jujonestv" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117Z"/></svg></a>
@@ -341,6 +346,9 @@
 </footer>
 
 <script>
+// El script permanece igual, asumiendo que las APIs funcionan en el entorno real.
+// Si las APIs no existen, los bloques 'catch' manejarán los errores silenciosamente.
+
 // ─── Load stats from API ───────────────────────────────────────────────────────
 fetch('/api/config').then(r => r.json()).then(cfg => {
   if (cfg.stat_videos) document.getElementById('stat-videos').textContent = cfg.stat_videos;
@@ -352,8 +360,6 @@ fetch('/api/config').then(r => r.json()).then(cfg => {
 // ─── Load artículos from API ───────────────────────────────────────────────────
 fetch('/api/articulos').then(r => r.json()).then(articulos => {
   var contenedor = document.getElementById('lista-articulos');
-  
-  // Filtramos por si acaso la API devuelve también los no publicados
   var publicados = articulos.filter(a => a.publicado == 1 || a.publicado === true || a.publicado === undefined);
   
   if (!publicados || publicados.length === 0) {
@@ -362,7 +368,6 @@ fetch('/api/articulos').then(r => r.json()).then(articulos => {
   }
   
   contenedor.innerHTML = '';
-  // Mostrar solo los 3 últimos en la página principal
   var max = Math.min(publicados.length, 3); 
   
   for (var i = 0; i < max; i++) {
@@ -375,11 +380,10 @@ fetch('/api/articulos').then(r => r.json()).then(articulos => {
     
     var card = document.createElement('a');
     card.className = 'articulo-card';
-    card.href = '/articulos/' + (a.slug || a.id); // Asume que la vista de cada artículo individual usa su slug
+    card.href = '/articulos/' + (a.slug || a.id);
     
     var resumen = a.resumen || '';
     if(!resumen && a.contenido) {
-       // Si no hay resumen, quitamos las etiquetas HTML del contenido para mostrar un extracto limpio
        var tmp = document.createElement('div');
        tmp.innerHTML = a.contenido;
        resumen = tmp.textContent || tmp.innerText || '';
