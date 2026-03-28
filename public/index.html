@@ -346,172 +346,173 @@
 </footer>
 
 <script>
-// El script permanece igual, asumiendo que las APIs funcionan en el entorno real.
-// Si las APIs no existen, los bloques 'catch' manejarán los errores silenciosamente.
+// ─── Stats desde API ───────────────────────────────────────────────────────────
+fetch('/api/config')
+  .then(function(r){ return r.json(); })
+  .then(function(cfg){
+    if(cfg.stat_videos)       document.getElementById('stat-videos').textContent = cfg.stat_videos;
+    if(cfg.stat_clubes)       document.getElementById('stat-clubes').textContent = cfg.stat_clubes;
+    if(cfg.stat_reproducciones) document.getElementById('stat-repro').textContent = cfg.stat_reproducciones;
+    if(cfg.stat_porcentaje)   document.getElementById('stat-pct').textContent = cfg.stat_porcentaje;
+  })
+  .catch(function(){});
 
-// ─── Load stats from API ───────────────────────────────────────────────────────
-fetch('/api/config').then(r => r.json()).then(cfg => {
-  if (cfg.stat_videos) document.getElementById('stat-videos').textContent = cfg.stat_videos;
-  if (cfg.stat_clubes) document.getElementById('stat-clubes').textContent = cfg.stat_clubes;
-  if (cfg.stat_reproducciones) document.getElementById('stat-repro').textContent = cfg.stat_reproducciones;
-  if (cfg.stat_porcentaje) document.getElementById('stat-pct').textContent = cfg.stat_porcentaje;
-}).catch(() => {});
-
-// ─── Load artículos from API ───────────────────────────────────────────────────
-fetch('/api/articulos').then(r => r.json()).then(articulos => {
-  var contenedor = document.getElementById('lista-articulos');
-  var publicados = articulos.filter(a => a.publicado == 1 || a.publicado === true || a.publicado === undefined);
-  
-  if (!publicados || publicados.length === 0) {
-    contenedor.innerHTML = '<p class="galeria-empty">No hay artículos publicados en este momento.</p>';
-    return;
-  }
-  
-  contenedor.innerHTML = '';
-  var max = Math.min(publicados.length, 3); 
-  
-  for (var i = 0; i < max; i++) {
-    var a = publicados[i];
-    var fechaStr = '';
-    try {
-      var f = new Date(a.created_at || a.fecha);
-      if(!isNaN(f)) fechaStr = f.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
-    } catch(e) {}
-    
-    var card = document.createElement('a');
-    card.className = 'articulo-card';
-    card.href = '/articulos/' + (a.slug || a.id);
-    
-    var resumen = a.resumen || '';
-    if(!resumen && a.contenido) {
-       var tmp = document.createElement('div');
-       tmp.innerHTML = a.contenido;
-       resumen = tmp.textContent || tmp.innerText || '';
-       resumen = resumen.substring(0, 120) + '...';
+// ─── Artículos desde API ──────────────────────────────────────────────────────
+fetch('/api/articulos')
+  .then(function(r){ return r.json(); })
+  .then(function(articulos){
+    var contenedor = document.getElementById('lista-articulos');
+    if(!articulos || articulos.length === 0){
+      contenedor.innerHTML = '<p class="galeria-empty">No hay artículos publicados en este momento.</p>';
+      return;
     }
+    contenedor.innerHTML = '';
+    var max = Math.min(articulos.length, 3);
+    for(var i = 0; i < max; i++){
+      var a = articulos[i];
+      var fechaStr = '';
+      try{
+        var f = new Date(a.created_at);
+        if(!isNaN(f)) fechaStr = f.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});
+      }catch(e){}
+      var resumen = '';
+      if(a.contenido){
+        var tmp = document.createElement('div');
+        tmp.innerHTML = a.contenido;
+        resumen = (tmp.textContent || tmp.innerText || '').replace(/\s+/g,' ').trim();
+        if(resumen.length > 120) resumen = resumen.substring(0,120) + '…';
+      }
+      var card = document.createElement('a');
+      card.className = 'articulo-card';
+      card.href = '/articulos/' + (a.slug || a.id);
+      card.innerHTML =
+        '<div class="articulo-fecha">' + fechaStr + '</div>' +
+        '<div class="articulo-titulo">' + a.titulo + '</div>' +
+        '<div class="articulo-resumen">' + resumen + '</div>';
+      contenedor.appendChild(card);
+    }
+  })
+  .catch(function(){
+    document.getElementById('lista-articulos').innerHTML = '<p class="galeria-empty">No se pudieron cargar los artículos.</p>';
+  });
 
-    card.innerHTML = 
-      '<div class="articulo-fecha">' + fechaStr + '</div>' +
-      '<div class="articulo-titulo">' + a.titulo + '</div>' +
-      '<div class="articulo-resumen">' + resumen + '</div>';
-    
-    contenedor.appendChild(card);
-  }
-}).catch(() => {
-  document.getElementById('lista-articulos').innerHTML = '<p class="galeria-empty">No se pudieron cargar los artículos.</p>';
-});
+// ─── Galería desde API ────────────────────────────────────────────────────────
+fetch('/api/partidos')
+  .then(function(r){ return r.json(); })
+  .then(function(partidos){
+    var grid = document.getElementById('galeria-grid');
+    if(!partidos || partidos.length === 0){
+      grid.innerHTML = '<p class="galeria-empty">Próximamente se añadirán galerías de partidos.</p>';
+      return;
+    }
+    grid.innerHTML = '';
+    var max = Math.min(partidos.length, 6);
+    for(var i = 0; i < max; i++){
+      var p = partidos[i];
+      var imgHtml = p.portada
+        ? '<img class="galeria-card-img" src="/uploads/galeria/' + p.id + '/' + p.portada + '" alt="' + p.titulo + '" loading="lazy">'
+        : '<div style="width:100%;height:200px;background:var(--azul3);display:flex;align-items:center;justify-content:center;font-size:2.5rem">⚽</div>';
+      var card = document.createElement('a');
+      card.className = 'galeria-card';
+      card.href = '/galeria#' + p.id;
+      card.innerHTML = imgHtml +
+        '<div class="galeria-card-body">' +
+          '<div class="galeria-card-title">' + p.titulo + '</div>' +
+          '<div class="galeria-card-count">' + (p.num_fotos || 0) + ' fotos' + (p.fecha ? ' · ' + p.fecha : '') + '</div>' +
+        '</div>';
+      grid.appendChild(card);
+    }
+  })
+  .catch(function(){
+    document.getElementById('galeria-grid').innerHTML = '<p class="galeria-empty">No se pudo cargar la galería.</p>';
+  });
 
-// ─── Load galería from API ─────────────────────────────────────────────────────
-fetch('/api/partidos').then(r => r.json()).then(partidos => {
-  var grid = document.getElementById('galeria-grid');
-  if (!partidos || partidos.length === 0) {
-    grid.innerHTML = '<p class="galeria-empty">Próximamente se añadirán galerías de partidos.</p>';
-    return;
-  }
-  grid.innerHTML = '';
-  var max = Math.min(partidos.length, 6);
-  for (var i = 0; i < max; i++) {
-    var p = partidos[i];
-    var card = document.createElement('a');
-    card.className = 'galeria-card';
-    card.href = '/galeria#' + p.id;
-    var imgSrc = p.portada
-      ? '/uploads/galeria/' + p.id + '/' + p.portada
-      : null;
-    var imgHtml = imgSrc
-      ? '<img class="galeria-card-img" src="' + imgSrc + '" alt="' + p.titulo + '">'
-      : '<div style="width:100%;height:200px;background:var(--azul3);display:flex;align-items:center;justify-content:center;font-size:2.5rem">⚽</div>';
-    card.innerHTML = imgHtml +
-      '<div class="galeria-card-body"><div class="galeria-card-title">' + p.titulo + '</div>' +
-      '<div class="galeria-card-count">' + (p.num_fotos || 0) + ' fotos' + (p.fecha ? ' · ' + p.fecha : '') + '</div></div>';
-    grid.appendChild(card);
-  }
-}).catch(() => {
-  document.getElementById('galeria-grid').innerHTML = '<p class="galeria-empty">No se pudo cargar la galería.</p>';
-});
-
-// ─── Contact form ──────────────────────────────────────────────────────────────
-function enviarFormulario() {
-  var nombre = document.getElementById('cf-nombre').value.trim();
+// ─── Formulario de contacto ───────────────────────────────────────────────────
+function enviarFormulario(){
+  var nombre   = document.getElementById('cf-nombre').value.trim();
   var contacto = document.getElementById('cf-contacto').value.trim();
-  var mensaje = document.getElementById('cf-mensaje').value.trim();
-  var msgEl = document.getElementById('form-msg');
-
-  if (!nombre || !contacto || !mensaje) {
+  var mensaje  = document.getElementById('cf-mensaje').value.trim();
+  var msgEl    = document.getElementById('form-msg');
+  if(!nombre || !contacto || !mensaje){
     msgEl.textContent = 'Por favor rellena todos los campos.';
     msgEl.style.display = 'block';
     return;
   }
   var subject = encodeURIComponent('Contacto desde JujonesTV - ' + nombre);
-  var body = encodeURIComponent('Nombre: ' + nombre + '\nContacto: ' + contacto + '\n\n' + mensaje);
+  var body    = encodeURIComponent('Nombre: ' + nombre + '\nContacto: ' + contacto + '\n\n' + mensaje);
   window.location.href = 'mailto:jujonestv@gmail.com?subject=' + subject + '&body=' + body;
 }
 
-// ─── YouTube player ────────────────────────────────────────────────────────────
+// ─── Vídeos de YouTube ────────────────────────────────────────────────────────
 (function(){
-  const CHANNEL_HANDLE = 'jujonestv';
-  const CORS_PROXY = 'https://api.allorigins.win/raw?url=';
-  const MAX_VIDEOS = 6;
-  const playerDiv = document.getElementById('yt-player');
-  const statusDiv = document.getElementById('yt-status');
-  const metaDiv = document.getElementById('yt-meta');
+  var playerDiv = document.getElementById('yt-player');
+  var statusDiv = document.getElementById('yt-status');
+  var metaDiv   = document.getElementById('yt-meta');
+  if(!playerDiv) return;
+
+  function formatDate(str){
+    try{ return new Date(str).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'}); }catch(e){ return ''; }
+  }
 
   function renderGrid(videos){
     statusDiv.innerHTML = '<div class="last-badge">&#9654; Últimos vídeos del canal</div>';
     var html = '<div class="yt-grid">';
-    videos.forEach(function(v){
+    for(var i=0;i<videos.length;i++){
+      var v = videos[i];
       var thumb = 'https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg';
       html += '<div class="yt-grid-item"><a href="https://www.youtube.com/watch?v=' + v.videoId + '" target="_blank" rel="noopener">' +
         '<div class="yt-grid-thumb"><img src="' + thumb + '" alt="' + v.title.replace(/"/g,'&quot;') + '" loading="lazy"></div>' +
         '<div class="yt-grid-info"><div class="yt-grid-title">' + v.title + '</div>' +
         (v.published ? '<div class="yt-grid-date">' + v.published + '</div>' : '') +
         '</div></a></div>';
-    });
+    }
     html += '</div>';
     playerDiv.innerHTML = html;
-    metaDiv.innerHTML = '';
+    if(metaDiv) metaDiv.innerHTML = '';
   }
 
-  function formatDate(dateStr){
-    try { return new Date(dateStr).toLocaleDateString('es-ES', {day:'numeric',month:'short',year:'numeric'}); } catch(e){ return ''; }
+  function showFallback(channelHandle){
+    statusDiv.innerHTML = '<div class="last-badge">&#9654; Últimos vídeos del canal</div>';
+    playerDiv.innerHTML = '<div class="yt-embed"><iframe src="https://www.youtube.com/embed?listType=user_uploads&list=' + channelHandle + '&rel=0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>';
+    if(metaDiv) metaDiv.innerHTML = '';
   }
 
-  function fetchRSS(url){
-    return fetch(CORS_PROXY + encodeURIComponent(url))
-      .then(r => { if(!r.ok) throw new Error('fail'); return r.text(); })
-      .then(text => {
+  function fetchRSS(channelId){
+    var proxy = 'https://api.allorigins.win/raw?url=';
+    var rssUrl = 'https://www.youtube.com/feeds/videos.xml?channel_id=' + channelId;
+    return fetch(proxy + encodeURIComponent(rssUrl), { signal: AbortSignal.timeout(7000) })
+      .then(function(r){ if(!r.ok) throw new Error('fail'); return r.text(); })
+      .then(function(text){
         var doc = new DOMParser().parseFromString(text, 'text/xml');
         var entries = doc.querySelectorAll('entry');
         if(!entries.length) throw new Error('empty');
         var videos = [];
-        for(var i=0; i<Math.min(entries.length,MAX_VIDEOS); i++){
+        for(var i=0; i<Math.min(entries.length,6); i++){
           var e = entries[i];
-          var videoId = (e.querySelector('videoId')||{}).textContent;
-          if(!videoId){ var id=(e.querySelector('id')||{}).textContent||''; videoId=id.split(':').pop(); }
-          var title = (e.querySelector('title')||{}).textContent||'';
-          var pubEl = e.querySelector('published');
-          videos.push({videoId, title, published: pubEl ? formatDate(pubEl.textContent) : ''});
+          var videoId = (e.querySelector('videoId')||{}).textContent || '';
+          if(!videoId){ var idEl=(e.querySelector('id')||{}); videoId=(idEl.textContent||'').split(':').pop(); }
+          var title = (e.querySelector('title')||{}).textContent || '';
+          var pubEl  = e.querySelector('published');
+          if(videoId) videos.push({videoId:videoId, title:title, published: pubEl ? formatDate(pubEl.textContent) : ''});
         }
         return videos;
       });
   }
 
-  function fallback(){
-    playerDiv.innerHTML = '<div class="yt-embed"><iframe src="https://www.youtube.com/embed?listType=user_uploads&list=' + CHANNEL_HANDLE + '&rel=0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>';
-    statusDiv.innerHTML = '<div class="last-badge">&#9654; Últimos vídeos del canal</div>';
-    metaDiv.innerHTML = '';
-  }
-
-  function tryFetch(urls, idx){
-    if(idx>=urls.length){ fallback(); return; }
-    fetchRSS(urls[idx]).then(videos => {
-      if(!videos.length){ tryFetch(urls, idx+1); return; }
-      renderGrid(videos);
-    }).catch(() => tryFetch(urls, idx+1));
-  }
-
-  fetch('/api/config').then(r=>r.json()).then(cfg => {
-    var channelId = cfg.youtube_channel_id || 'UCqQhqzgZnTCtHaxCFv6wRhw';
-    tryFetch([
-      'https://www.youtube.com/feeds/videos.xml?channel_id=' + channelId,
-      'https://www.
+  fetch('/api/config')
+    .then(function(r){ return r.json(); })
+    .then(function(cfg){
+      var channelId = cfg.youtube_channel_id || 'UCqQhqzgZnTCtHaxCFv6wRhw';
+      var handle    = cfg.youtube_handle    || 'jujonestv';
+      fetchRSS(channelId)
+        .then(function(videos){
+          if(videos.length) renderGrid(videos);
+          else showFallback(handle);
+        })
+        .catch(function(){ showFallback(handle); });
+    })
+    .catch(function(){ showFallback('jujonestv'); });
+})();
+</script>
+</body>
+</html>
