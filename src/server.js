@@ -32,19 +32,27 @@ app.use('/api/auth', authRouter);
 app.use('/api', apiRouter);
 app.use('/admin', adminRouter);
 
-// Main page
+// Pages
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/index.html'));
 });
 
-// Galería page
 app.get('/galeria', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/galeria.html'));
+});
+
+app.get('/articulos', (req, res) => {
+  res.sendFile(path.join(__dirname, '../public/articulos.html'));
+});
+
+app.get('/articulos/:slug', (req, res) => {
+  res.sendFile(path.join(__dirname, '../public/articulos.html'));
 });
 
 // Start
 app.listen(PORT, () => {
   console.log(`\n🎬 Jujones TV corriendo en http://localhost:${PORT}`);
   console.log(`📊 Panel admin: http://localhost:${PORT}/admin`);
+  console.log(`📰 Artículos:   http://localhost:${PORT}/articulos`);
   console.log(`🔑 Usuario: admin | Contraseña: jujonestv2026\n`);
 });

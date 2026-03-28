@@ -12,6 +12,7 @@ db.exec(`
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     username   TEXT UNIQUE NOT NULL,
     password   TEXT NOT NULL,
+    role       TEXT NOT NULL DEFAULT 'redactor',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
 
@@ -50,11 +51,22 @@ db.exec(`
   );
 `);
 
+// Migración: añadir columna role si no existe (bases de datos antiguas)
+try {
+  db.exec(`ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'redactor'`);
+} catch (e) {
+  // Ya existe, ignorar
+}
+
+// Admin por defecto
 const adminExists = db.prepare('SELECT id FROM users WHERE username = ?').get('admin');
 if (!adminExists) {
   const hash = bcrypt.hashSync('jujonestv2026', 10);
-  db.prepare('INSERT INTO users (username, password) VALUES (?, ?)').run('admin', hash);
+  db.prepare('INSERT INTO users (username, password, role) VALUES (?, ?, ?)').run('admin', hash, 'admin');
   console.log('Admin creado: admin / jujonestv2026');
+} else {
+  // Asegurarse de que el admin tiene role admin
+  db.prepare("UPDATE users SET role = 'admin' WHERE username = 'admin' AND role != 'admin'").run();
 }
 
 const configDefaults = [

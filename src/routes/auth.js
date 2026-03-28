@@ -22,7 +22,8 @@ router.post('/login', (req, res) => {
 
   req.session.userId = user.id;
   req.session.username = user.username;
-  res.json({ ok: true, username: user.username });
+  req.session.role = user.role;
+  res.json({ ok: true, username: user.username, role: user.role });
 });
 
 // POST /api/auth/logout
@@ -34,7 +35,7 @@ router.post('/logout', (req, res) => {
 // GET /api/auth/me
 router.get('/me', (req, res) => {
   if (req.session.userId) {
-    res.json({ loggedIn: true, username: req.session.username });
+    res.json({ loggedIn: true, username: req.session.username, role: req.session.role });
   } else {
     res.json({ loggedIn: false });
   }

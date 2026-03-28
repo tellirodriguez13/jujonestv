@@ -14,17 +14,18 @@
   .logo-wrap{display:flex;align-items:center;gap:.75rem;text-decoration:none}
   .logo-img{width:40px;height:40px;border-radius:50%;object-fit:cover}
   .logo-text{font-family:'Russo One',sans-serif;font-size:1.45rem;letter-spacing:3px;color:var(--dorado)}
-  nav ul{display:flex;gap:2rem;list-style:none}
+  nav ul{display:flex;gap:2rem;list-style:none;align-items:center}
   nav ul a{color:#ffffff55;font-size:.85rem;font-weight:700;letter-spacing:2px;text-decoration:none;text-transform:uppercase;transition:color .2s}
   nav ul a:hover,nav ul a.active{color:var(--dorado)}
   .cta-nav{background:var(--dorado);color:var(--azul)!important;padding:.45rem 1.2rem;border-radius:3px;font-weight:700!important}
+  .admin-nav{border:1px solid #FEDA8C44;color:var(--dorado)!important;padding:.45rem 1.2rem;border-radius:3px}
+  .admin-nav:hover{background:#FEDA8C14!important}
 
   .page-header{padding:4rem 2.5rem 3rem;border-bottom:1px solid #FEDA8C10}
   .section-label{color:var(--dorado);font-size:.7rem;letter-spacing:3px;text-transform:uppercase;font-weight:700;margin-bottom:.6rem}
   .section-title{font-family:'Russo One',sans-serif;font-size:clamp(2.5rem,6vw,5rem);letter-spacing:1px;line-height:1;text-transform:uppercase}
   .section-sub{color:#ffffff44;font-size:1rem;max-width:480px;line-height:1.6;margin-top:.6rem;font-weight:400}
 
-  /* LISTA DE PARTIDOS */
   .partidos-view{padding:3rem 2.5rem}
   .partidos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem}
   .partido-card{background:var(--azul2);border:1px solid #FEDA8C14;border-radius:5px;overflow:hidden;cursor:pointer;transition:border-color .25s,transform .2s;text-decoration:none;display:block}
@@ -36,7 +37,6 @@
   .partido-card-meta{font-size:.8rem;color:#ffffff33;letter-spacing:1px}
   .badge-count{display:inline-block;background:#FEDA8C18;border:1px solid #FEDA8C33;color:var(--dorado);font-size:.7rem;letter-spacing:1px;padding:.15rem .5rem;border-radius:2px;margin-left:.5rem}
 
-  /* DETALLE PARTIDO */
   .detalle-view{display:none;padding:2rem 2.5rem 4rem}
   .back-btn{display:inline-flex;align-items:center;gap:.5rem;color:#ffffff44;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;cursor:pointer;border:none;background:none;padding:0;margin-bottom:2rem;transition:color .2s}
   .back-btn:hover{color:var(--dorado)}
@@ -50,7 +50,6 @@
   .foto-item:hover{opacity:.85}
   .foto-item img{width:100%;display:block;border-radius:4px}
 
-  /* LIGHTBOX */
   .lightbox{display:none;position:fixed;inset:0;background:rgba(5,5,57,.96);z-index:999;align-items:center;justify-content:center;flex-direction:column}
   .lightbox.open{display:flex}
   .lightbox img{max-width:90vw;max-height:82vh;object-fit:contain;border-radius:4px}
@@ -75,9 +74,7 @@
     .partidos-grid{grid-template-columns:1fr}
     .lb-nav{display:none}
   }
-  @media(max-width:480px){
-    .fotos-grid{columns:1}
-  }
+  @media(max-width:480px){.fotos-grid{columns:1}}
 </style>
 </head>
 <body>
@@ -91,7 +88,9 @@
     <li><a href="/#directo">En directo</a></li>
     <li><a href="/#servicios">Servicios</a></li>
     <li><a href="/galeria" class="active">Galería</a></li>
+    <li><a href="/articulos">Artículos</a></li>
     <li><a href="/#contacto">Contacto</a></li>
+    <li><a class="admin-nav" href="/admin">Admin</a></li>
     <li><a class="cta-nav" href="/#contacto">Contrátanos</a></li>
   </ul>
 </nav>
@@ -102,13 +101,11 @@
   <p class="section-sub" id="page-sub">Todos los partidos y eventos que hemos cubierto.</p>
 </div>
 
-<!-- Lista de partidos -->
 <div class="partidos-view" id="partidos-view">
   <div class="loading" id="loading-partidos">Cargando partidos...</div>
   <div class="partidos-grid" id="partidos-grid" style="display:none"></div>
 </div>
 
-<!-- Detalle de un partido -->
 <div class="detalle-view" id="detalle-view">
   <button class="back-btn" onclick="volverALista()">← Volver a galería</button>
   <div class="detalle-header">
@@ -119,7 +116,6 @@
   <div class="fotos-grid" id="fotos-grid"></div>
 </div>
 
-<!-- Lightbox -->
 <div class="lightbox" id="lightbox">
   <button class="lb-close" onclick="closeLightbox()">✕</button>
   <span class="lb-nav lb-prev" onclick="lbMove(-1)">‹</span>
@@ -137,7 +133,6 @@
 var currentFotos = [];
 var lbIndex = 0;
 
-// ─── Load partidos ─────────────────────────────────────────────────────────────
 function cargarPartidos() {
   fetch('/api/partidos')
     .then(r => r.json())
@@ -145,43 +140,33 @@ function cargarPartidos() {
       document.getElementById('loading-partidos').style.display = 'none';
       var grid = document.getElementById('partidos-grid');
       grid.style.display = 'grid';
-
       if (!partidos.length) {
         grid.innerHTML = '<p class="empty">No hay partidos aún. Pronto se añadirán más.</p>';
         return;
       }
-
       partidos.forEach(p => {
         var card = document.createElement('a');
         card.className = 'partido-card';
         card.href = '#' + p.id;
         card.onclick = function(e) { e.preventDefault(); abrirPartido(p.id); };
-
         var imgHtml = p.portada
           ? '<img class="partido-card-img" src="/uploads/galeria/' + p.id + '/' + p.portada + '" alt="' + p.titulo + '" loading="lazy">'
           : '<div class="partido-card-img-placeholder">⚽</div>';
-
         card.innerHTML = imgHtml + '<div class="partido-card-body">' +
           '<div class="partido-card-title">' + p.titulo + '</div>' +
           '<div class="partido-card-meta">' + (p.fecha || '') +
-          '<span class="badge-count">' + (p.num_fotos || 0) + ' fotos</span></div>' +
-          '</div>';
+          '<span class="badge-count">' + (p.num_fotos || 0) + ' fotos</span></div></div>';
         grid.appendChild(card);
       });
     })
-    .catch(() => {
-      document.getElementById('loading-partidos').innerHTML = 'No se pudo cargar la galería.';
-    });
+    .catch(() => { document.getElementById('loading-partidos').innerHTML = 'No se pudo cargar la galería.'; });
 }
 
-// ─── Abrir partido ─────────────────────────────────────────────────────────────
 function abrirPartido(id) {
   history.pushState({}, '', '#' + id);
   document.getElementById('partidos-view').style.display = 'none';
   document.getElementById('detalle-view').style.display = 'block';
   document.getElementById('fotos-grid').innerHTML = '<div class="loading">Cargando fotos...</div>';
-  document.getElementById('page-title').textContent = 'Galería';
-  document.getElementById('page-sub').textContent = '';
 
   fetch('/api/partidos/' + id)
     .then(r => r.json())
@@ -190,15 +175,9 @@ function abrirPartido(id) {
       document.getElementById('detalle-meta').textContent = [data.fecha, data.fotos.length + ' fotos'].filter(Boolean).join(' · ');
       document.getElementById('detalle-desc').textContent = data.descripcion || '';
       document.getElementById('page-title').textContent = data.titulo;
-
       currentFotos = data.fotos;
       var grid = document.getElementById('fotos-grid');
-
-      if (!data.fotos.length) {
-        grid.innerHTML = '<p class="empty">No hay fotos en este partido todavía.</p>';
-        return;
-      }
-
+      if (!data.fotos.length) { grid.innerHTML = '<p class="empty">No hay fotos en este partido todavía.</p>'; return; }
       grid.innerHTML = '';
       data.fotos.forEach(function(f, i) {
         var item = document.createElement('div');
@@ -212,9 +191,7 @@ function abrirPartido(id) {
         grid.appendChild(item);
       });
     })
-    .catch(() => {
-      document.getElementById('fotos-grid').innerHTML = '<p class="empty">No se pudieron cargar las fotos.</p>';
-    });
+    .catch(() => { document.getElementById('fotos-grid').innerHTML = '<p class="empty">No se pudieron cargar las fotos.</p>'; });
 }
 
 function volverALista() {
@@ -225,29 +202,16 @@ function volverALista() {
   document.getElementById('page-sub').textContent = 'Todos los partidos y eventos que hemos cubierto.';
 }
 
-// ─── Lightbox ──────────────────────────────────────────────────────────────────
-function openLightbox(i) {
-  lbIndex = i;
-  document.getElementById('lightbox').classList.add('open');
-  updateLightbox();
-}
-function closeLightbox() {
-  document.getElementById('lightbox').classList.remove('open');
-}
-function lbMove(dir) {
-  lbIndex = (lbIndex + dir + currentFotos.length) % currentFotos.length;
-  updateLightbox();
-}
+function openLightbox(i) { lbIndex = i; document.getElementById('lightbox').classList.add('open'); updateLightbox(); }
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+function lbMove(dir) { lbIndex = (lbIndex + dir + currentFotos.length) % currentFotos.length; updateLightbox(); }
 function updateLightbox() {
   var f = currentFotos[lbIndex];
-  // Get partido id from current hash
   var id = location.hash.replace('#', '');
   document.getElementById('lb-img').src = '/uploads/galeria/' + id + '/' + f.filename;
   document.getElementById('lb-counter').textContent = (lbIndex + 1) + ' / ' + currentFotos.length;
 }
-document.getElementById('lightbox').addEventListener('click', function(e) {
-  if (e.target === this) closeLightbox();
-});
+document.getElementById('lightbox').addEventListener('click', function(e) { if (e.target === this) closeLightbox(); });
 document.addEventListener('keydown', function(e) {
   if (!document.getElementById('lightbox').classList.contains('open')) return;
   if (e.key === 'ArrowLeft') lbMove(-1);
@@ -255,16 +219,12 @@ document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape') closeLightbox();
 });
 
-// ─── Init ──────────────────────────────────────────────────────────────────────
 cargarPartidos();
 var hash = location.hash.replace('#', '');
-if (hash) {
-  setTimeout(() => abrirPartido(hash), 100);
-}
+if (hash) setTimeout(() => abrirPartido(hash), 100);
 window.addEventListener('popstate', function() {
   var h = location.hash.replace('#', '');
-  if (h) { abrirPartido(h); }
-  else { volverALista(); }
+  if (h) abrirPartido(h); else volverALista();
 });
 </script>
 </body>

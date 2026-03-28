@@ -8,63 +8,87 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   :root{--azul:#050539;--azul2:#080860;--dorado:#FEDA8C;--dorado-dark:#e8c46e;--blanco:#fff}
-  body{background:var(--azul);color:var(--blanco);font-family:'Barlow Condensed',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-  body::before{content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:600px;height:600px;background:radial-gradient(circle,#FEDA8C08 0%,transparent 65%);pointer-events:none}
+  body{background:var(--azul);color:var(--blanco);font-family:'Barlow Condensed',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center}
 
-  .login-box{background:var(--azul2);border:1px solid #FEDA8C20;border-radius:8px;padding:3rem 2.5rem;width:100%;max-width:400px;position:relative;z-index:1}
-  .login-logo{font-family:'Russo One',sans-serif;font-size:1.6rem;letter-spacing:3px;color:var(--dorado);text-align:center;margin-bottom:.4rem}
-  .login-sub{text-align:center;font-size:.75rem;color:#ffffff33;letter-spacing:2px;text-transform:uppercase;margin-bottom:2.5rem}
-  .form-row{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.2rem}
-  .form-row label{font-size:.72rem;color:#ffffff44;letter-spacing:2px;text-transform:uppercase;font-weight:700}
-  .form-row input{background:var(--azul);border:1px solid #FEDA8C18;border-radius:3px;padding:.75rem 1rem;color:var(--blanco);font-family:'Barlow Condensed',sans-serif;font-size:1rem;outline:none;transition:border-color .2s;width:100%}
-  .form-row input:focus{border-color:#FEDA8C55}
-  .btn-login{background:var(--dorado);color:var(--azul);width:100%;padding:.85rem;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1rem;letter-spacing:2px;text-transform:uppercase;border:none;cursor:pointer;border-radius:3px;margin-top:.5rem;transition:background .2s}
-  .btn-login:hover{background:var(--dorado-dark)}
-  .error-msg{background:#ff444418;border:1px solid #ff444444;color:#ff8888;font-size:.85rem;padding:.65rem 1rem;border-radius:3px;margin-bottom:1rem;display:none}
-  .back-link{text-align:center;margin-top:1.5rem}
-  .back-link a{color:#ffffff22;font-size:.75rem;letter-spacing:1px;text-decoration:none;text-transform:uppercase;transition:color .2s}
-  .back-link a:hover{color:var(--dorado)}
+  .login-wrap{width:100%;max-width:380px;padding:1.5rem}
+  .brand{text-align:center;margin-bottom:2.5rem}
+  .brand-logo{font-family:'Russo One',sans-serif;font-size:1.8rem;letter-spacing:4px;color:var(--dorado)}
+  .brand-sub{font-size:.72rem;color:#ffffff22;letter-spacing:3px;text-transform:uppercase;margin-top:.3rem}
+
+  .card{background:#020215;border:1px solid #FEDA8C14;border-radius:6px;padding:2rem}
+  .card-title{font-family:'Russo One',sans-serif;font-size:.95rem;letter-spacing:2px;text-transform:uppercase;color:#ffffff66;margin-bottom:1.6rem;text-align:center}
+
+  .form-group{margin-bottom:1.1rem}
+  .form-label{display:block;font-size:.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#ffffff44;margin-bottom:.4rem}
+  .form-control{width:100%;background:var(--azul);border:1px solid #FEDA8C22;border-radius:4px;padding:.7rem .9rem;color:var(--blanco);font-family:'Barlow Condensed',sans-serif;font-size:1rem;transition:border-color .15s;outline:none}
+  .form-control:focus{border-color:#FEDA8C66}
+  .form-control::placeholder{color:#ffffff22}
+
+  .btn-submit{width:100%;background:var(--dorado);color:var(--azul);border:none;border-radius:4px;padding:.85rem;font-family:'Barlow Condensed',sans-serif;font-size:.9rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:background .15s;margin-top:.5rem}
+  .btn-submit:hover{background:var(--dorado-dark)}
+  .btn-submit:disabled{opacity:.5;cursor:not-allowed}
+
+  .error{background:#f8717122;border:1px solid #f8717133;color:#f87171;border-radius:4px;padding:.7rem 1rem;font-size:.82rem;letter-spacing:.5px;margin-bottom:1rem;display:none}
+  .back{text-align:center;margin-top:1.2rem}
+  .back a{font-size:.75rem;color:#ffffff22;letter-spacing:1px;text-decoration:none;text-transform:uppercase;transition:color .15s}
+  .back a:hover{color:#ffffff55}
 </style>
 </head>
 <body>
-<div class="login-box">
-  <div class="login-logo">JUJONES TV</div>
-  <div class="login-sub">Panel de administración</div>
-  <div class="error-msg" id="err">Usuario o contraseña incorrectos.</div>
-  <div class="form-row">
-    <label>Usuario</label>
-    <input type="text" id="username" placeholder="admin" autocomplete="username">
+<div class="login-wrap">
+  <div class="brand">
+    <div class="brand-logo">JUJONES TV</div>
+    <div class="brand-sub">Panel de administración</div>
   </div>
-  <div class="form-row">
-    <label>Contraseña</label>
-    <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+  <div class="card">
+    <div class="card-title">Iniciar sesión</div>
+    <div class="error" id="error-msg"></div>
+    <div class="form-group">
+      <label class="form-label">Usuario</label>
+      <input id="username" class="form-control" type="text" placeholder="admin" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Contraseña</label>
+      <input id="password" class="form-control" type="password" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn-submit" id="btn-login" onclick="doLogin()">Entrar</button>
   </div>
-  <button class="btn-login" onclick="login()">Entrar</button>
-  <div class="back-link"><a href="/">← Volver a la web</a></div>
+  <div class="back"><a href="/">← Volver a la web</a></div>
 </div>
 <script>
-function login() {
-  var u = document.getElementById('username').value;
-  var p = document.getElementById('password').value;
-  document.getElementById('err').style.display = 'none';
-
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') doLogin();
+});
+function doLogin() {
+  var btn = document.getElementById('btn-login');
+  var err = document.getElementById('error-msg');
+  var u   = document.getElementById('username').value.trim();
+  var p   = document.getElementById('password').value;
+  if (!u || !p) { err.textContent = 'Introduce usuario y contraseña'; err.style.display = 'block'; return; }
+  btn.disabled = true;
+  btn.textContent = 'Entrando…';
+  err.style.display = 'none';
   fetch('/api/auth/login', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {'Content-Type':'application/json'},
     body: JSON.stringify({ username: u, password: p })
   })
-  .then(r => r.json())
-  .then(data => {
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
     if (data.ok) {
-      window.location.href = '/admin';
+      location.href = '/admin';
     } else {
-      document.getElementById('err').textContent = data.error || 'Error al iniciar sesión';
-      document.getElementById('err').style.display = 'block';
+      err.textContent = data.error || 'Credenciales incorrectas';
+      err.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Entrar';
     }
   })
-  .catch(() => {
-    document.getElementById('err').textContent = 'Error de conexión.';
-    document.getElementById('err').style.display = 'block';
+  .catch(function() {
+    err.textContent = 'Error de conexión';
+    err.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = 'Entrar';
   });
 }
 </script>

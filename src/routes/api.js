@@ -2,12 +2,13 @@ const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const bcrypt = require('bcryptjs');
 const db = require('../db');
-const { requireAuth } = require('../middleware');
+const { requireAuth, requireAdmin } = require('../middleware');
 
 const router = express.Router();
 
-// ─── Multer config ────────────────────────────────────────────────────────────
+// ─── Multer: fotos de partidos ────────────────────────────────────────────────
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
@@ -24,13 +25,15 @@ const storage = multer.diskStorage({
 });
 const upload = multer({
   storage,
-  limits: { fileSize: 20 * 1024 * 1024 }, // 20MB
+  limits: { fileSize: 20 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const allowed = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
     const ext = path.extname(file.originalname).toLowerCase();
     cb(null, allowed.includes(ext));
   }
 });
+
+// ─── Multer: imágenes de artículos ───────────────────────────────────────────
 
 const uploadArticulo = multer({
   storage: multer.diskStorage({
@@ -47,9 +50,8 @@ const uploadArticulo = multer({
   limits: { fileSize: 20 * 1024 * 1024 }
 });
 
-// ─── PUBLIC ENDPOINTS ─────────────────────────────────────────────────────────
+// ─── PUBLIC ───────────────────────────────────────────────────────────────────
 
-// GET /api/partidos — lista de partidos con conteo de fotos
 router.get('/partidos', (req, res) => {
   const partidos = db.prepare(`
     SELECT p.*, COUNT(f.id) AS num_fotos
@@ -61,19 +63,15 @@ router.get('/partidos', (req, res) => {
   res.json(partidos);
 });
 
-// GET /api/partidos/:id — detalle de un partido con fotos
 router.get('/partidos/:id', (req, res) => {
   const partido = db.prepare('SELECT * FROM partidos WHERE id = ?').get(req.params.id);
   if (!partido) return res.status(404).json({ error: 'No encontrado' });
-
   const fotos = db.prepare(
     'SELECT * FROM fotos WHERE partido_id = ? ORDER BY orden ASC, created_at ASC'
   ).all(req.params.id);
-
   res.json({ ...partido, fotos });
 });
 
-// GET /api/config — configuración pública (stats etc.)
 router.get('/config', (req, res) => {
   const rows = db.prepare('SELECT clave, valor FROM config').all();
   const config = {};
@@ -81,7 +79,6 @@ router.get('/config', (req, res) => {
   res.json(config);
 });
 
-// GET /api/articulos — artículos publicados
 router.get('/articulos', (req, res) => {
   const articulos = db.prepare(
     'SELECT id, titulo, slug, imagen, created_at FROM articulos WHERE publicado = 1 ORDER BY created_at DESC'
@@ -89,7 +86,6 @@ router.get('/articulos', (req, res) => {
   res.json(articulos);
 });
 
-// GET /api/articulos/:slug
 router.get('/articulos/:slug', (req, res) => {
   const articulo = db.prepare(
     'SELECT * FROM articulos WHERE slug = ? AND publicado = 1'
@@ -98,48 +94,35 @@ router.get('/articulos/:slug', (req, res) => {
   res.json(articulo);
 });
 
-// ─── ADMIN ENDPOINTS (requieren auth) ────────────────────────────────────────
+// ─── PARTIDOS ADMIN ───────────────────────────────────────────────────────────
 
-// POST /api/partidos — crear partido
 router.post('/partidos', requireAuth, (req, res) => {
   const { id, titulo, fecha, descripcion } = req.body;
   if (!id || !titulo) return res.status(400).json({ error: 'id y titulo son obligatorios' });
-
-  // Validate id format (slug)
   if (!/^[a-z0-9-]+$/.test(id)) {
     return res.status(400).json({ error: 'El id solo puede contener minúsculas, números y guiones' });
   }
-
   try {
-    db.prepare(
-      'INSERT INTO partidos (id, titulo, fecha, descripcion) VALUES (?, ?, ?, ?)'
-    ).run(id, titulo, fecha || null, descripcion || null);
+    db.prepare('INSERT INTO partidos (id, titulo, fecha, descripcion) VALUES (?, ?, ?, ?)').run(id, titulo, fecha || null, descripcion || null);
     res.json({ ok: true, id });
   } catch (e) {
-    if (e.message.includes('UNIQUE')) {
-      return res.status(409).json({ error: 'Ya existe un partido con ese id' });
-    }
+    if (e.message.includes('UNIQUE')) return res.status(409).json({ error: 'Ya existe un partido con ese id' });
     res.status(500).json({ error: e.message });
   }
 });
 
-// PUT /api/partidos/:id — editar partido
 router.put('/partidos/:id', requireAuth, (req, res) => {
   const { titulo, fecha, descripcion, portada } = req.body;
-  db.prepare(
-    'UPDATE partidos SET titulo=?, fecha=?, descripcion=?, portada=? WHERE id=?'
-  ).run(titulo, fecha || null, descripcion || null, portada || null, req.params.id);
+  db.prepare('UPDATE partidos SET titulo=?, fecha=?, descripcion=?, portada=? WHERE id=?').run(titulo, fecha || null, descripcion || null, portada || null, req.params.id);
   res.json({ ok: true });
 });
 
-// DELETE /api/partidos/:id — eliminar partido y sus fotos
 router.delete('/partidos/:id', requireAuth, (req, res) => {
   db.prepare('DELETE FROM fotos WHERE partido_id = ?').run(req.params.id);
   db.prepare('DELETE FROM partidos WHERE id = ?').run(req.params.id);
   res.json({ ok: true });
 });
 
-// POST /api/partidos/:id/fotos — subir fotos a un partido
 router.post('/partidos/:id/fotos', requireAuth, upload.array('fotos', 200), (req, res) => {
   const partidoId = req.params.id;
   const partido = db.prepare('SELECT * FROM partidos WHERE id = ?').get(partidoId);
@@ -151,8 +134,6 @@ router.post('/partidos/:id/fotos', requireAuth, upload.array('fotos', 200), (req
   req.files.forEach(file => {
     insert.run(partidoId, file.filename);
     inserted.push(file.filename);
-
-    // Si no hay portada, usar la primera foto
     if (!partido.portada) {
       db.prepare('UPDATE partidos SET portada = ? WHERE id = ?').run(file.filename, partidoId);
       partido.portada = file.filename;
@@ -162,39 +143,29 @@ router.post('/partidos/:id/fotos', requireAuth, upload.array('fotos', 200), (req
   res.json({ ok: true, count: inserted.length, files: inserted });
 });
 
-// DELETE /api/fotos/:id — eliminar una foto
 router.delete('/fotos/:id', requireAuth, (req, res) => {
   const foto = db.prepare('SELECT * FROM fotos WHERE id = ?').get(req.params.id);
   if (!foto) return res.status(404).json({ error: 'Foto no encontrada' });
-
-  // Delete file from disk
-  const filePath = path.join(
-    __dirname, '../../public/uploads/galeria', foto.partido_id, foto.filename
-  );
-  try { fs.unlinkSync(filePath); } catch (e) { /* file might not exist */ }
-
+  const filePath = path.join(__dirname, '../../public/uploads/galeria', foto.partido_id, foto.filename);
+  try { fs.unlinkSync(filePath); } catch (e) { /* ok */ }
   db.prepare('DELETE FROM fotos WHERE id = ?').run(req.params.id);
   res.json({ ok: true });
 });
 
-// PUT /api/fotos/:id/portada — marcar como portada del partido
 router.put('/fotos/:id/portada', requireAuth, (req, res) => {
   const foto = db.prepare('SELECT * FROM fotos WHERE id = ?').get(req.params.id);
   if (!foto) return res.status(404).json({ error: 'Foto no encontrada' });
-
   db.prepare('UPDATE partidos SET portada = ? WHERE id = ?').run(foto.filename, foto.partido_id);
   res.json({ ok: true });
 });
 
 // ─── ARTÍCULOS ADMIN ──────────────────────────────────────────────────────────
 
-// GET /api/admin/articulos — todos (incl. borradores)
 router.get('/admin/articulos', requireAuth, (req, res) => {
   const articulos = db.prepare('SELECT * FROM articulos ORDER BY created_at DESC').all();
   res.json(articulos);
 });
 
-// POST /api/articulos — crear artículo
 router.post('/articulos', requireAuth, uploadArticulo.single('imagen'), (req, res) => {
   const { titulo, contenido, publicado } = req.body;
   if (!titulo) return res.status(400).json({ error: 'titulo es obligatorio' });
@@ -210,28 +181,20 @@ router.post('/articulos', requireAuth, uploadArticulo.single('imagen'), (req, re
   const imagen = req.file ? `/uploads/articulos/${req.file.filename}` : null;
 
   try {
-    const result = db.prepare(
-      'INSERT INTO articulos (titulo, slug, contenido, imagen, publicado) VALUES (?, ?, ?, ?, ?)'
-    ).run(titulo, slug, contenido || '', imagen, publicado === '1' ? 1 : 0);
+    const result = db.prepare('INSERT INTO articulos (titulo, slug, contenido, imagen, publicado) VALUES (?, ?, ?, ?, ?)').run(titulo, slug, contenido || '', imagen, publicado === '1' ? 1 : 0);
     res.json({ ok: true, id: result.lastInsertRowid, slug });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
 });
 
-// PUT /api/articulos/:id — editar artículo
 router.put('/articulos/:id', requireAuth, uploadArticulo.single('imagen'), (req, res) => {
   const { titulo, contenido, publicado } = req.body;
   const imagen = req.file ? `/uploads/articulos/${req.file.filename}` : undefined;
-
   const articulo = db.prepare('SELECT * FROM articulos WHERE id = ?').get(req.params.id);
   if (!articulo) return res.status(404).json({ error: 'No encontrado' });
 
-  db.prepare(`
-    UPDATE articulos
-    SET titulo=?, contenido=?, publicado=?, imagen=?, updated_at=CURRENT_TIMESTAMP
-    WHERE id=?
-  `).run(
+  db.prepare(`UPDATE articulos SET titulo=?, contenido=?, publicado=?, imagen=?, updated_at=CURRENT_TIMESTAMP WHERE id=?`).run(
     titulo || articulo.titulo,
     contenido !== undefined ? contenido : articulo.contenido,
     publicado !== undefined ? (publicado === '1' ? 1 : 0) : articulo.publicado,
@@ -241,7 +204,6 @@ router.put('/articulos/:id', requireAuth, uploadArticulo.single('imagen'), (req,
   res.json({ ok: true });
 });
 
-// DELETE /api/articulos/:id
 router.delete('/articulos/:id', requireAuth, (req, res) => {
   db.prepare('DELETE FROM articulos WHERE id = ?').run(req.params.id);
   res.json({ ok: true });
@@ -249,11 +211,69 @@ router.delete('/articulos/:id', requireAuth, (req, res) => {
 
 // ─── CONFIG ADMIN ─────────────────────────────────────────────────────────────
 
-// PUT /api/config — actualizar config
 router.put('/config', requireAuth, (req, res) => {
-  const updates = req.body; // { clave: valor, ... }
+  const updates = req.body;
   const upsert = db.prepare('INSERT OR REPLACE INTO config (clave, valor) VALUES (?, ?)');
   Object.entries(updates).forEach(([k, v]) => upsert.run(k, String(v)));
+  res.json({ ok: true });
+});
+
+// ─── USUARIOS ADMIN (solo admin) ──────────────────────────────────────────────
+
+// GET /api/admin/usuarios — listar todos los usuarios
+router.get('/admin/usuarios', requireAuth, requireAdmin, (req, res) => {
+  const users = db.prepare('SELECT id, username, role, created_at FROM users ORDER BY created_at DESC').all();
+  res.json(users);
+});
+
+// POST /api/admin/usuarios — crear usuario redactor
+router.post('/admin/usuarios', requireAuth, requireAdmin, (req, res) => {
+  const { username, password, role } = req.body;
+  if (!username || !password) return res.status(400).json({ error: 'username y password son obligatorios' });
+
+  const validRoles = ['admin', 'redactor'];
+  const userRole = validRoles.includes(role) ? role : 'redactor';
+
+  // No permitir crear otro admin salvo que el solicitante sea admin (ya lo es por requireAdmin)
+  try {
+    const hash = bcrypt.hashSync(password, 10);
+    const result = db.prepare('INSERT INTO users (username, password, role) VALUES (?, ?, ?)').run(username, hash, userRole);
+    res.json({ ok: true, id: result.lastInsertRowid });
+  } catch (e) {
+    if (e.message.includes('UNIQUE')) return res.status(409).json({ error: 'Ese nombre de usuario ya existe' });
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// PUT /api/admin/usuarios/:id — editar usuario (contraseña o rol)
+router.put('/admin/usuarios/:id', requireAuth, requireAdmin, (req, res) => {
+  const { password, role } = req.body;
+  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id);
+  if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
+
+  // Proteger al admin principal
+  if (user.username === 'admin' && role && role !== 'admin') {
+    return res.status(403).json({ error: 'No se puede cambiar el rol del admin principal' });
+  }
+
+  const validRoles = ['admin', 'redactor'];
+  const newRole = validRoles.includes(role) ? role : user.role;
+
+  if (password) {
+    const hash = bcrypt.hashSync(password, 10);
+    db.prepare('UPDATE users SET password=?, role=? WHERE id=?').run(hash, newRole, req.params.id);
+  } else {
+    db.prepare('UPDATE users SET role=? WHERE id=?').run(newRole, req.params.id);
+  }
+  res.json({ ok: true });
+});
+
+// DELETE /api/admin/usuarios/:id — eliminar usuario
+router.delete('/admin/usuarios/:id', requireAuth, requireAdmin, (req, res) => {
+  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id);
+  if (!user) return res.status(404).json({ error: 'Usuario no encontrado' });
+  if (user.username === 'admin') return res.status(403).json({ error: 'No se puede eliminar el admin principal' });
+  db.prepare('DELETE FROM users WHERE id = ?').run(req.params.id);
   res.json({ ok: true });
 });
 
