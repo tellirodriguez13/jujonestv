@@ -82,6 +82,24 @@
   .step h4{font-family:'Russo One',sans-serif;font-size:1rem;letter-spacing:1px;color:var(--dorado);margin-bottom:.5rem;text-transform:uppercase}
   .step p{font-size:.92rem;color:#ffffff3a;line-height:1.6;font-weight:400}
 
+  /* NUEVOS ESTILOS PARA LA SECCIÓN DE ARTÍCULOS */
+  .articulos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;margin-top:2rem}
+  .articulo-card{background:var(--azul2);border:1px solid #FEDA8C14;border-radius:5px;padding:2rem;transition:border-color .25s,transform .2s;text-decoration:none;display:flex;flex-direction:column;gap:.8rem;height:100%}
+  .articulo-card:hover{border-color:#FEDA8C44;transform:translateY(-4px)}
+  .articulo-fecha{font-size:.75rem;color:var(--dorado);letter-spacing:2px;text-transform:uppercase;font-weight:700}
+  .articulo-titulo{font-family:'Russo One',sans-serif;font-size:1.2rem;color:var(--blanco);line-height:1.3;letter-spacing:.5px}
+  .articulo-resumen{font-size:.95rem;color:#ffffff77;line-height:1.6;font-weight:400;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+  .galeria-section{padding:5rem 2.5rem;background:var(--azul2);border-top:1px solid #FEDA8C10;border-bottom:1px solid #FEDA8C10}
+  .galeria-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-top:2rem}
+  .galeria-card{background:var(--azul);border:1px solid #FEDA8C14;border-radius:5px;overflow:hidden;transition:border-color .25s,transform .2s;cursor:pointer;text-decoration:none;display:block}
+  .galeria-card:hover{border-color:#FEDA8C44;transform:translateY(-4px)}
+  .galeria-card-img{width:100%;height:200px;object-fit:cover;display:block;background:#0b0b72}
+  .galeria-card-body{padding:1.2rem 1.5rem}
+  .galeria-card-title{font-family:'Russo One',sans-serif;font-size:1rem;color:var(--blanco);letter-spacing:.5px;text-transform:uppercase;margin-bottom:.3rem}
+  .galeria-card-count{font-size:.8rem;color:#ffffff44;letter-spacing:1px}
+  .galeria-empty{color:#ffffff33;font-size:1rem;padding:2rem 0}
+
   .contacto{padding:5rem 2.5rem;background:var(--azul3);border-top:1px solid #FEDA8C14}
   .contacto-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start;margin-top:3rem}
   .contact-cards{display:flex;flex-direction:column;gap:1rem}
@@ -108,16 +126,6 @@
   .hero-social{margin-top:2.5rem}
   .hero-social .social-label{font-size:.7rem;color:#ffffff33;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:.8rem}
 
-  .galeria-section{padding:5rem 2.5rem;background:var(--azul2);border-top:1px solid #FEDA8C10;border-bottom:1px solid #FEDA8C10}
-  .galeria-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-top:2rem}
-  .galeria-card{background:var(--azul);border:1px solid #FEDA8C14;border-radius:5px;overflow:hidden;transition:border-color .25s,transform .2s;cursor:pointer;text-decoration:none;display:block}
-  .galeria-card:hover{border-color:#FEDA8C44;transform:translateY(-4px)}
-  .galeria-card-img{width:100%;height:200px;object-fit:cover;display:block;background:#0b0b72}
-  .galeria-card-body{padding:1.2rem 1.5rem}
-  .galeria-card-title{font-family:'Russo One',sans-serif;font-size:1rem;color:var(--blanco);letter-spacing:.5px;text-transform:uppercase;margin-bottom:.3rem}
-  .galeria-card-count{font-size:.8rem;color:#ffffff44;letter-spacing:1px}
-  .galeria-empty{color:#ffffff33;font-size:1rem;padding:2rem 0}
-
   footer{background:#020215;padding:2rem 2.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;border-top:1px solid #FEDA8C0a}
   .footer-logo{font-family:'Russo One',sans-serif;font-size:1.1rem;letter-spacing:3px;color:var(--dorado)}
   footer p{font-size:.78rem;color:#ffffff1a;font-weight:400}
@@ -131,7 +139,7 @@
     .hero-stats{gap:1.5rem}
     .hero{padding:3rem 1.5rem 2rem}
     .section,.yt-section,.proceso,.contacto,.galeria-section{padding:3.5rem 1.5rem}
-    .galeria-grid{grid-template-columns:1fr}
+    .galeria-grid,.articulos-grid{grid-template-columns:1fr}
   }
 </style>
 </head>
@@ -145,6 +153,7 @@
   <ul>
     <li><a href="#directo">En directo</a></li>
     <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#articulos">Artículos</a></li>
     <li><a href="#galeria">Galería</a></li>
     <li><a href="#contacto">Contacto</a></li>
     <li><a class="cta-nav" href="#contacto">Contrátanos</a></li>
@@ -178,7 +187,7 @@
       <a class="social-link" href="https://x.com/jujonestv" target="_blank" rel="noopener" aria-label="X (Twitter)">
         <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117Z"/></svg>
       </a>
-      <a class="social-link" href="https://tiktok.com/@jujonestv" target="_blank" rel="noopener" aria-label="TikTok">
+      <a class="social-link" href="https://tiktok.com/@jujones.tv" target="_blank" rel="noopener" aria-label="TikTok">
         <svg viewBox="0 0 24 24"><path d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z"/></svg>
       </a>
       <a class="social-link" href="https://youtube.com/@jujonestv" target="_blank" rel="noopener" aria-label="YouTube">
@@ -248,6 +257,18 @@
   </div>
 </section>
 
+<section class="section" id="articulos">
+  <div class="section-label">Actualidad</div>
+  <div class="section-title">Artículos</div>
+  <p class="section-sub">Noticias, novedades y crónicas desde dentro de Jujones TV.</p>
+  <div class="articulos-grid" id="lista-articulos">
+    <p class="galeria-empty">Cargando artículos...</p>
+  </div>
+  <div style="margin-top:2rem">
+    <a href="/articulos" class="btn-outline" style="display:inline-block;text-decoration:none">Ver todos los artículos →</a>
+  </div>
+</section>
+
 <section class="galeria-section" id="galeria">
   <div class="section-label">Nuestro trabajo</div>
   <div class="section-title">Galería</div>
@@ -311,7 +332,7 @@
   <div class="footer-social">
     <a class="social-link" href="https://instagram.com/jujones.tv" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2Zm0 1.5A4.25 4.25 0 0 0 3.5 7.75v8.5A4.25 4.25 0 0 0 7.75 20.5h8.5a4.25 4.25 0 0 0 4.25-4.25v-8.5A4.25 4.25 0 0 0 16.25 3.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 1.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm5.25-2.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"/></svg></a>
     <a class="social-link" href="https://x.com/jujonestv" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117Z"/></svg></a>
-    <a class="social-link" href="https://tiktok.com/@jujonestv" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z"/></svg></a>
+    <a class="social-link" href="https://tiktok.com/@jujones.tv" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z"/></svg></a>
     <a class="social-link" href="https://youtube.com/@jujonestv" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814ZM9.545 15.568V8.432L15.818 12l-6.273 3.568Z"/></svg></a>
     <a class="social-link" href="https://twitch.tv/jujonestv" target="_blank" rel="noopener" aria-label="Twitch"><svg viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57Zm4.715 0H18v5.143h-1.714ZM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0Zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg></a>
     <a class="social-link" href="https://kick.com/jujonestv" target="_blank" rel="noopener" aria-label="Kick"><svg viewBox="0 0 24 24"><path d="M1.2 2.4h5.4v6l3-3h4.2l-4.5 4.5L14 14.4H9.6l-3-3.6v8.4H1.2Zm16.2 0h5.4v17.4h-5.4z"/></svg></a>
@@ -327,6 +348,54 @@ fetch('/api/config').then(r => r.json()).then(cfg => {
   if (cfg.stat_reproducciones) document.getElementById('stat-repro').textContent = cfg.stat_reproducciones;
   if (cfg.stat_porcentaje) document.getElementById('stat-pct').textContent = cfg.stat_porcentaje;
 }).catch(() => {});
+
+// ─── Load artículos from API ───────────────────────────────────────────────────
+fetch('/api/articulos').then(r => r.json()).then(articulos => {
+  var contenedor = document.getElementById('lista-articulos');
+  
+  // Filtramos por si acaso la API devuelve también los no publicados
+  var publicados = articulos.filter(a => a.publicado == 1 || a.publicado === true || a.publicado === undefined);
+  
+  if (!publicados || publicados.length === 0) {
+    contenedor.innerHTML = '<p class="galeria-empty">No hay artículos publicados en este momento.</p>';
+    return;
+  }
+  
+  contenedor.innerHTML = '';
+  // Mostrar solo los 3 últimos en la página principal
+  var max = Math.min(publicados.length, 3); 
+  
+  for (var i = 0; i < max; i++) {
+    var a = publicados[i];
+    var fechaStr = '';
+    try {
+      var f = new Date(a.created_at || a.fecha);
+      if(!isNaN(f)) fechaStr = f.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+    } catch(e) {}
+    
+    var card = document.createElement('a');
+    card.className = 'articulo-card';
+    card.href = '/articulos/' + (a.slug || a.id); // Asume que la vista de cada artículo individual usa su slug
+    
+    var resumen = a.resumen || '';
+    if(!resumen && a.contenido) {
+       // Si no hay resumen, quitamos las etiquetas HTML del contenido para mostrar un extracto limpio
+       var tmp = document.createElement('div');
+       tmp.innerHTML = a.contenido;
+       resumen = tmp.textContent || tmp.innerText || '';
+       resumen = resumen.substring(0, 120) + '...';
+    }
+
+    card.innerHTML = 
+      '<div class="articulo-fecha">' + fechaStr + '</div>' +
+      '<div class="articulo-titulo">' + a.titulo + '</div>' +
+      '<div class="articulo-resumen">' + resumen + '</div>';
+    
+    contenedor.appendChild(card);
+  }
+}).catch(() => {
+  document.getElementById('lista-articulos').innerHTML = '<p class="galeria-empty">No se pudieron cargar los artículos.</p>';
+});
 
 // ─── Load galería from API ─────────────────────────────────────────────────────
 fetch('/api/partidos').then(r => r.json()).then(partidos => {
@@ -369,8 +438,6 @@ function enviarFormulario() {
     msgEl.style.display = 'block';
     return;
   }
-  // In a real app you'd POST to a backend email endpoint
-  // For now, open mailto as fallback
   var subject = encodeURIComponent('Contacto desde JujonesTV - ' + nombre);
   var body = encodeURIComponent('Nombre: ' + nombre + '\nContacto: ' + contacto + '\n\n' + mensaje);
   window.location.href = 'mailto:jujonestv@gmail.com?subject=' + subject + '&body=' + body;
@@ -439,7 +506,6 @@ function enviarFormulario() {
     }).catch(() => tryFetch(urls, idx+1));
   }
 
-  // Get channel ID from API config first
   fetch('/api/config').then(r=>r.json()).then(cfg => {
     var channelId = cfg.youtube_channel_id || 'UCqQhqzgZnTCtHaxCFv6wRhw';
     tryFetch([
