@@ -192,7 +192,7 @@
     <div class="content">
 
       <!-- ═══ PARTIDOS ════════════════════════════ -->
-      <div class="section" id="section-partidos">
+      <div class="section active" id="section-partidos">
         <div class="section-head">
           <div class="section-heading">Partidos</div>
           <button class="btn btn-primary" onclick="abrirModalPartido()">+ Nuevo partido</button>
@@ -206,7 +206,7 @@
       </div>
 
       <!-- ═══ ARTÍCULOS ═══════════════════════════ -->
-      <div class="section active" id="section-articulos">
+      <div class="section" id="section-articulos">
         <div class="section-head">
           <div class="section-heading">Artículos</div>
           <button class="btn btn-primary" onclick="abrirModalArticulo()">+ Nuevo artículo</button>
@@ -401,7 +401,7 @@
 // ═══════════════════════════════════════════════════════════
 // ESTADO GLOBAL
 // ═══════════════════════════════════════════════════════════
-var currentSection = 'articulos';
+var currentSection = 'partidos';
 var currentUser = null;
 
 // ═══════════════════════════════════════════════════════════
@@ -443,6 +443,7 @@ function checkAuth() {
 
       cargarPartidos();
       cargarConfig();
+      document.getElementById('topbar-title').textContent = 'Partidos';
     });
 }
 

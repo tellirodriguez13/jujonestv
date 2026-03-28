@@ -149,7 +149,7 @@
 
 <nav>
   <a href="#" class="logo-wrap">
-    <img src="https://via.placeholder.com/150" class="logo-img" alt="Jujones TV Logo">
+    <img src="/logo.png" class="logo-img" alt="Jujones TV Logo">
     <span class="logo-text">JUJONES TV</span>
   </a>
   <ul>
@@ -296,11 +296,11 @@
           <div class="contact-info-value dorado">+34 667 43 87 46</div>
         </div>
       </a>
-      <a class="contact-card" href="mailto:jujonestv@gmail.com">
+      <a class="contact-card" href="/cdn-cgi/l/email-protection#d2b8a7b8bdbcb7a1a6a492b5bfb3bbbefcb1bdbf">
         <div class="contact-icon">✉️</div>
         <div>
           <div class="contact-info-label">Email</div>
-          <div class="contact-info-value">jujonestv@gmail.com</div>
+          <div class="contact-info-value"><span class="__cf_email__" data-cfemail="2f455a4540414a5c5b596f48424e4643014c4042">[email&#160;protected]</span></div>
         </div>
       </a>
       <a class="contact-card" href="https://www.youtube.com/@jujonestv" target="_blank">
@@ -331,7 +331,7 @@
 
 <footer>
   <a href="#" class="footer-logo-wrap">
-     <img src="https://via.placeholder.com/150" class="logo-img" alt="Jujones TV Logo" style="width:30px; height:30px; border-width:1px;">
+     <img src="/logo.png" class="logo-img" alt="Jujones TV Logo" style="width:30px; height:30px; border-width:1px;">
      <div class="footer-logo">JUJONES TV</div>
   </a>
   <div class="footer-social">
@@ -345,7 +345,7 @@
   <p>© 2026 Jujones TV · Huelva, España</p>
 </footer>
 
-<script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
 // El script permanece igual, asumiendo que las APIs funcionan en el entorno real.
 // Si las APIs no existen, los bloques 'catch' manejarán los errores silenciosamente.
 
@@ -514,12 +514,4 @@ function enviarFormulario() {
     var channelId = cfg.youtube_channel_id || 'UCqQhqzgZnTCtHaxCFv6wRhw';
     tryFetch([
       'https://www.youtube.com/feeds/videos.xml?channel_id=' + channelId,
-      'https://www.youtube.com/feeds/videos.xml?user=' + (cfg.youtube_handle || CHANNEL_HANDLE)
-    ], 0);
-  }).catch(() => {
-    tryFetch(['https://www.youtube.com/feeds/videos.xml?channel_id=UCqQhqzgZnTCtHaxCFv6wRhw'], 0);
-  });
-})();
-</script>
-</body>
-</html>
+      'https://www.
