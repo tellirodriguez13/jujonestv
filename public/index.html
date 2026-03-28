@@ -11,15 +11,27 @@
   body{background:var(--azul);color:var(--blanco);font-family:'Barlow Condensed',sans-serif;overflow-x:hidden}
 
   nav{display:flex;justify-content:space-between;align-items:center;padding:1.1rem 2.5rem;border-bottom:1px solid #FEDA8C1a;position:sticky;top:0;z-index:99;background:var(--azul)}
-  .logo-wrap{display:flex;align-items:center;gap:.75rem;text-decoration:none} /* Añadido reset de decoración */
-  .logo-img{width:45px;height:45px;border-radius:50%;object-fit:cover;border:2px solid var(--dorado); background-color: #fff;} /* Mejorado el estilo del logo */
+  
+  /* ESTILOS DEL LOGO REVISADOS */
+  .logo-wrap{display:flex;align-items:center;gap:.75rem;text-decoration:none}
+  .logo-img{
+    width:45px;      /* Tamaño ajustado */
+    height:45px;     /* Tamaño ajustado */
+    border-radius:50%;
+    object-fit:contain; /* Asegura que no se deforme */
+    border: 2px solid var(--dorado);
+    background-color: white; /* Fondo blanco para que resalte */
+    display: block;
+  }
   .logo-text{font-family:'Russo One',sans-serif;font-size:1.45rem;letter-spacing:3px;color:var(--dorado)}
-  nav ul{display:flex;gap:2rem;list-style:none;align-items:center} /* Alineación vertical */
+  
+  nav ul{display:flex;gap:2rem;list-style:none}
   nav ul a{color:#ffffff55;font-size:.85rem;font-weight:700;letter-spacing:2px;text-decoration:none;text-transform:uppercase;transition:color .2s}
   nav ul a:hover{color:var(--dorado)}
   .cta-nav{background:var(--dorado);color:var(--azul)!important;padding:.45rem 1.2rem;border-radius:3px;font-weight:700!important}
   .cta-nav:hover{background:var(--dorado-dark)!important}
 
+  /* ... (Resto de estilos se mantienen igual) ... */
   .hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center;padding:4rem 2.5rem 3rem;position:relative;overflow:hidden}
   .hero::before{content:'';position:absolute;top:-80px;right:-40px;width:560px;height:560px;background:radial-gradient(circle,#FEDA8C0d 0%,transparent 65%);pointer-events:none}
   .hero::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,#FEDA8C2a,transparent)}
@@ -126,7 +138,6 @@
   .hero-social .social-label{font-size:.7rem;color:#ffffff33;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:.8rem}
 
   footer{background:#020215;padding:2rem 2.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;border-top:1px solid #FEDA8C0a}
-  .footer-logo-wrap{display:flex;align-items:center;gap:.5rem;text-decoration:none} /* Añadido para footer */
   .footer-logo{font-family:'Russo One',sans-serif;font-size:1.1rem;letter-spacing:3px;color:var(--dorado)}
   footer p{font-size:.78rem;color:#ffffff1a;font-weight:400}
   .footer-social{display:flex;gap:.6rem}
@@ -140,8 +151,6 @@
     .hero{padding:3rem 1.5rem 2rem}
     .section,.yt-section,.proceso,.contacto,.galeria-section{padding:3.5rem 1.5rem}
     .galeria-grid,.articulos-grid{grid-template-columns:1fr}
-    .logo-text{font-size:1.1rem;letter-spacing:1px;} /* Ajuste móvil */
-    .logo-img{width:35px;height:35px;}
   }
 </style>
 </head>
@@ -149,7 +158,7 @@
 
 <nav>
   <a href="#" class="logo-wrap">
-    <img src="https://via.placeholder.com/150" class="logo-img" alt="Jujones TV Logo">
+    <img src="https://imgur.com/a/hx694fw" class="logo-img" alt="Logo Jujones TV">
     <span class="logo-text">JUJONES TV</span>
   </a>
   <ul>
@@ -205,321 +214,5 @@
   </div>
 </section>
 
-<div class="marquee-bar">
-  <div class="marquee-track">
-    <span class="marquee-item">GRABACIÓN</span><span class="marquee-sep">✦</span>
-    <span class="marquee-item">EDICIÓN DE VÍDEO</span><span class="marquee-sep">✦</span>
-    <span class="marquee-item">REELS & TIKTOK</span><span class="marquee-sep">✦</span>
-    <span class="marquee-item">HIGHLIGHTS</span><span class="marquee-sep">✦</span>
-    <span class="marquee-item">BRANDED CONTENT</span><span class="marquee-sep">✦</span>
-    <span class="marquee-item">DOCUMENTALES</span><span class="marquee-sep">✦</span>
-    <span class="marquee-item">GRABACIÓN</span><span class="marquee-sep">✦</span>
-    <span class="marquee-item">EDICIÓN DE VÍDEO</span><span class="marquee-sep">✦</span>
-    <span class="marquee-item">REELS & TIKTOK</span><span class="marquee-sep">✦</span>
-    <span class="marquee-item">HIGHLIGHTS</span><span class="marquee-sep">✦</span>
-    <span class="marquee-item">BRANDED CONTENT</span><span class="marquee-sep">✦</span>
-    <span class="marquee-item">DOCUMENTALES</span><span class="marquee-sep">✦</span>
-  </div>
-</div>
-
-<section class="yt-section" id="directo">
-  <div class="section-label">Canal oficial</div>
-  <div class="section-title">En directo</div>
-  <p class="section-sub">Si estamos emitiendo, lo ves aquí. Si no, una selección de nuestros últimos vídeos.</p>
-  <div class="yt-wrapper">
-    <div id="yt-status"></div>
-    <div id="yt-player" class="yt-loading">Cargando canal...</div>
-    <div id="yt-meta"></div>
-    <a class="yt-link" href="https://www.youtube.com/@jujonestv" target="_blank">Ver canal completo →</a>
-  </div>
-</section>
-
-<section class="section" id="servicios">
-  <div class="section-label">Lo que hacemos</div>
-  <div class="section-title">Servicios</div>
-  <p class="section-sub">Todo lo que necesitas para dominar el juego digital, desde el pitido inicial hasta la publicación.</p>
-  <div class="services-grid">
-    <div class="service-card"><div class="service-icon">🎥</div><h3>Grabación profesional</h3><p>Cubrimos partidos, entrenamientos y eventos con equipo de primer nivel. Multicámara, estabilizadores y drones.</p></div>
-    <div class="service-card"><div class="service-icon">✂️</div><h3>Edición y postpro</h3><p>Montaje con motion graphics, color grading y música. Entrega en todos los formatos y ratios para cada plataforma.</p></div>
-    <div class="service-card"><div class="service-icon">📱</div><h3>Contenido para RRSS</h3><p>Reels, TikToks y stories optimizados para cada algoritmo. Estrategia de contenido y publicación incluidas.</p></div>
-    <div class="service-card"><div class="service-icon">⚽</div><h3>Highlights & clips</h3><p>Resúmenes de partidos, mejores jugadas y perfiles de jugadores para disparar tu alcance orgánico.</p></div>
-    <div class="service-card"><div class="service-icon">🎬</div><h3>Mini documentales</h3><p>Cuenta la historia de tu club o cantera con una narrativa que enganche, emocione y fidelice a tu audiencia.</p></div>
-    <div class="service-card"><div class="service-icon">🤝</div><h3>Branded content</h3><p>Vídeos publicitarios y colaboraciones con patrocinadores integrados de forma natural y auténtica.</p></div>
-  </div>
-</section>
-
-<section class="proceso">
-  <div class="section-label">Cómo trabajamos</div>
-  <div class="section-title">El proceso</div>
-  <div class="steps">
-    <div class="step"><div class="step-num">01</div><h4>Briefing</h4><p>Nos cuentas qué necesitas y qué quieres transmitir. Sin tecnicismos ni rollos.</p></div>
-    <div class="step"><div class="step-num">02</div><h4>Producción</h4><p>Vamos al campo y capturamos todos los momentos que importan.</p></div>
-    <div class="step"><div class="step-num">03</div><h4>Edición</h4><p>Montamos y ajustamos hasta que el resultado sea exactamente lo que imaginabas.</p></div>
-    <div class="step"><div class="step-num">04</div><h4>Entrega</h4><p>Recibes los archivos listos para publicar, optimizados para cada red social.</p></div>
-  </div>
-</section>
-
-<section class="section" id="articulos">
-  <div class="section-label">Actualidad</div>
-  <div class="section-title">Artículos</div>
-  <p class="section-sub">Noticias, novedades y crónicas desde dentro de Jujones TV.</p>
-  <div class="articulos-grid" id="lista-articulos">
-    <p class="galeria-empty">Cargando artículos...</p>
-  </div>
-  <div style="margin-top:2rem">
-    <a href="/articulos" class="btn-outline" style="display:inline-block;text-decoration:none">Ver todos los artículos →</a>
-  </div>
-</section>
-
-<section class="galeria-section" id="galeria">
-  <div class="section-label">Nuestro trabajo</div>
-  <div class="section-title">Galería</div>
-  <p class="section-sub">Imágenes de cada partido que cubrimos. Haz clic en una carpeta para ver todas las fotos.</p>
-  <div class="galeria-grid" id="galeria-grid">
-    <p class="galeria-empty">Cargando galería...</p>
-  </div>
-  <div style="margin-top:2rem">
-    <a href="/galeria" class="btn-outline" style="display:inline-block;text-decoration:none">Ver galería completa →</a>
-  </div>
-</section>
-
-<section class="contacto" id="contacto">
-  <div class="section-label">Hablemos</div>
-  <div class="section-title">Contacto</div>
-  <p class="section-sub">Cuéntanos tu proyecto. Te respondemos en menos de 24 horas con una propuesta sin compromiso.</p>
-  <div class="contacto-grid">
-    <div class="contact-cards">
-      <a class="contact-card" href="tel:+34667438746">
-        <div class="contact-icon">📞</div>
-        <div>
-          <div class="contact-info-label">Teléfono / WhatsApp</div>
-          <div class="contact-info-value dorado">+34 667 43 87 46</div>
-        </div>
-      </a>
-      <a class="contact-card" href="mailto:jujonestv@gmail.com">
-        <div class="contact-icon">✉️</div>
-        <div>
-          <div class="contact-info-label">Email</div>
-          <div class="contact-info-value">jujonestv@gmail.com</div>
-        </div>
-      </a>
-      <a class="contact-card" href="https://www.youtube.com/@jujonestv" target="_blank">
-        <div class="contact-icon">▶️</div>
-        <div>
-          <div class="contact-info-label">YouTube</div>
-          <div class="contact-info-value">@jujonestv</div>
-        </div>
-      </a>
-      <div class="contact-card" style="cursor:default;pointer-events:none">
-        <div class="contact-icon">📍</div>
-        <div>
-          <div class="contact-info-label">Ubicación</div>
-          <div class="contact-info-value">Huelva, España</div>
-        </div>
-      </div>
-    </div>
-    <div class="contact-form-box">
-      <h3>Escríbenos directamente</h3>
-      <div id="form-msg" style="display:none;background:#FEDA8C18;border:1px solid #FEDA8C44;color:var(--dorado);padding:.8rem 1rem;border-radius:3px;font-size:.9rem;margin-bottom:1rem;"></div>
-      <div class="form-row"><label>Nombre</label><input type="text" id="cf-nombre" placeholder="Tu nombre"></div>
-      <div class="form-row"><label>Email o teléfono</label><input type="text" id="cf-contacto" placeholder="Para responderte"></div>
-      <div class="form-row"><label>Cuéntanos tu proyecto</label><textarea id="cf-mensaje" placeholder="¿Qué necesitas? Club, academia, evento..."></textarea></div>
-      <button class="btn-form" onclick="enviarFormulario()">Enviar mensaje</button>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <a href="#" class="footer-logo-wrap">
-     <img src="https://via.placeholder.com/150" class="logo-img" alt="Jujones TV Logo" style="width:30px; height:30px; border-width:1px;">
-     <div class="footer-logo">JUJONES TV</div>
-  </a>
-  <div class="footer-social">
-    <a class="social-link" href="https://instagram.com/jujones.tv" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2Zm0 1.5A4.25 4.25 0 0 0 3.5 7.75v8.5A4.25 4.25 0 0 0 7.75 20.5h8.5a4.25 4.25 0 0 0 4.25-4.25v-8.5A4.25 4.25 0 0 0 16.25 3.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 1.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm5.25-2.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"/></svg></a>
-    <a class="social-link" href="https://x.com/jujonestv" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117Z"/></svg></a>
-    <a class="social-link" href="https://tiktok.com/@jujones.tv" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z"/></svg></a>
-    <a class="social-link" href="https://youtube.com/@jujonestv" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814ZM9.545 15.568V8.432L15.818 12l-6.273 3.568Z"/></svg></a>
-    <a class="social-link" href="https://twitch.tv/jujonestv" target="_blank" rel="noopener" aria-label="Twitch"><svg viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57Zm4.715 0H18v5.143h-1.714ZM6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0Zm14.571 11.143-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg></a>
-    <a class="social-link" href="https://kick.com/jujonestv" target="_blank" rel="noopener" aria-label="Kick"><svg viewBox="0 0 24 24"><path d="M1.2 2.4h5.4v6l3-3h4.2l-4.5 4.5L14 14.4H9.6l-3-3.6v8.4H1.2Zm16.2 0h5.4v17.4h-5.4z"/></svg></a>
-  </div>
-  <p>© 2026 Jujones TV · Huelva, España</p>
-</footer>
-
-<script>
-// El script permanece igual, asumiendo que las APIs funcionan en el entorno real.
-// Si las APIs no existen, los bloques 'catch' manejarán los errores silenciosamente.
-
-// ─── Load stats from API ───────────────────────────────────────────────────────
-fetch('/api/config').then(r => r.json()).then(cfg => {
-  if (cfg.stat_videos) document.getElementById('stat-videos').textContent = cfg.stat_videos;
-  if (cfg.stat_clubes) document.getElementById('stat-clubes').textContent = cfg.stat_clubes;
-  if (cfg.stat_reproducciones) document.getElementById('stat-repro').textContent = cfg.stat_reproducciones;
-  if (cfg.stat_porcentaje) document.getElementById('stat-pct').textContent = cfg.stat_porcentaje;
-}).catch(() => {});
-
-// ─── Load artículos from API ───────────────────────────────────────────────────
-fetch('/api/articulos').then(r => r.json()).then(articulos => {
-  var contenedor = document.getElementById('lista-articulos');
-  var publicados = articulos.filter(a => a.publicado == 1 || a.publicado === true || a.publicado === undefined);
-  
-  if (!publicados || publicados.length === 0) {
-    contenedor.innerHTML = '<p class="galeria-empty">No hay artículos publicados en este momento.</p>';
-    return;
-  }
-  
-  contenedor.innerHTML = '';
-  var max = Math.min(publicados.length, 3); 
-  
-  for (var i = 0; i < max; i++) {
-    var a = publicados[i];
-    var fechaStr = '';
-    try {
-      var f = new Date(a.created_at || a.fecha);
-      if(!isNaN(f)) fechaStr = f.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
-    } catch(e) {}
-    
-    var card = document.createElement('a');
-    card.className = 'articulo-card';
-    card.href = '/articulos/' + (a.slug || a.id);
-    
-    var resumen = a.resumen || '';
-    if(!resumen && a.contenido) {
-       var tmp = document.createElement('div');
-       tmp.innerHTML = a.contenido;
-       resumen = tmp.textContent || tmp.innerText || '';
-       resumen = resumen.substring(0, 120) + '...';
-    }
-
-    card.innerHTML = 
-      '<div class="articulo-fecha">' + fechaStr + '</div>' +
-      '<div class="articulo-titulo">' + a.titulo + '</div>' +
-      '<div class="articulo-resumen">' + resumen + '</div>';
-    
-    contenedor.appendChild(card);
-  }
-}).catch(() => {
-  document.getElementById('lista-articulos').innerHTML = '<p class="galeria-empty">No se pudieron cargar los artículos.</p>';
-});
-
-// ─── Load galería from API ─────────────────────────────────────────────────────
-fetch('/api/partidos').then(r => r.json()).then(partidos => {
-  var grid = document.getElementById('galeria-grid');
-  if (!partidos || partidos.length === 0) {
-    grid.innerHTML = '<p class="galeria-empty">Próximamente se añadirán galerías de partidos.</p>';
-    return;
-  }
-  grid.innerHTML = '';
-  var max = Math.min(partidos.length, 6);
-  for (var i = 0; i < max; i++) {
-    var p = partidos[i];
-    var card = document.createElement('a');
-    card.className = 'galeria-card';
-    card.href = '/galeria#' + p.id;
-    var imgSrc = p.portada
-      ? '/uploads/galeria/' + p.id + '/' + p.portada
-      : null;
-    var imgHtml = imgSrc
-      ? '<img class="galeria-card-img" src="' + imgSrc + '" alt="' + p.titulo + '">'
-      : '<div style="width:100%;height:200px;background:var(--azul3);display:flex;align-items:center;justify-content:center;font-size:2.5rem">⚽</div>';
-    card.innerHTML = imgHtml +
-      '<div class="galeria-card-body"><div class="galeria-card-title">' + p.titulo + '</div>' +
-      '<div class="galeria-card-count">' + (p.num_fotos || 0) + ' fotos' + (p.fecha ? ' · ' + p.fecha : '') + '</div></div>';
-    grid.appendChild(card);
-  }
-}).catch(() => {
-  document.getElementById('galeria-grid').innerHTML = '<p class="galeria-empty">No se pudo cargar la galería.</p>';
-});
-
-// ─── Contact form ──────────────────────────────────────────────────────────────
-function enviarFormulario() {
-  var nombre = document.getElementById('cf-nombre').value.trim();
-  var contacto = document.getElementById('cf-contacto').value.trim();
-  var mensaje = document.getElementById('cf-mensaje').value.trim();
-  var msgEl = document.getElementById('form-msg');
-
-  if (!nombre || !contacto || !mensaje) {
-    msgEl.textContent = 'Por favor rellena todos los campos.';
-    msgEl.style.display = 'block';
-    return;
-  }
-  var subject = encodeURIComponent('Contacto desde JujonesTV - ' + nombre);
-  var body = encodeURIComponent('Nombre: ' + nombre + '\nContacto: ' + contacto + '\n\n' + mensaje);
-  window.location.href = 'mailto:jujonestv@gmail.com?subject=' + subject + '&body=' + body;
-}
-
-// ─── YouTube player ────────────────────────────────────────────────────────────
-(function(){
-  const CHANNEL_HANDLE = 'jujonestv';
-  const CORS_PROXY = 'https://api.allorigins.win/raw?url=';
-  const MAX_VIDEOS = 6;
-  const playerDiv = document.getElementById('yt-player');
-  const statusDiv = document.getElementById('yt-status');
-  const metaDiv = document.getElementById('yt-meta');
-
-  function renderGrid(videos){
-    statusDiv.innerHTML = '<div class="last-badge">&#9654; Últimos vídeos del canal</div>';
-    var html = '<div class="yt-grid">';
-    videos.forEach(function(v){
-      var thumb = 'https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg';
-      html += '<div class="yt-grid-item"><a href="https://www.youtube.com/watch?v=' + v.videoId + '" target="_blank" rel="noopener">' +
-        '<div class="yt-grid-thumb"><img src="' + thumb + '" alt="' + v.title.replace(/"/g,'&quot;') + '" loading="lazy"></div>' +
-        '<div class="yt-grid-info"><div class="yt-grid-title">' + v.title + '</div>' +
-        (v.published ? '<div class="yt-grid-date">' + v.published + '</div>' : '') +
-        '</div></a></div>';
-    });
-    html += '</div>';
-    playerDiv.innerHTML = html;
-    metaDiv.innerHTML = '';
-  }
-
-  function formatDate(dateStr){
-    try { return new Date(dateStr).toLocaleDateString('es-ES', {day:'numeric',month:'short',year:'numeric'}); } catch(e){ return ''; }
-  }
-
-  function fetchRSS(url){
-    return fetch(CORS_PROXY + encodeURIComponent(url))
-      .then(r => { if(!r.ok) throw new Error('fail'); return r.text(); })
-      .then(text => {
-        var doc = new DOMParser().parseFromString(text, 'text/xml');
-        var entries = doc.querySelectorAll('entry');
-        if(!entries.length) throw new Error('empty');
-        var videos = [];
-        for(var i=0; i<Math.min(entries.length,MAX_VIDEOS); i++){
-          var e = entries[i];
-          var videoId = (e.querySelector('videoId')||{}).textContent;
-          if(!videoId){ var id=(e.querySelector('id')||{}).textContent||''; videoId=id.split(':').pop(); }
-          var title = (e.querySelector('title')||{}).textContent||'';
-          var pubEl = e.querySelector('published');
-          videos.push({videoId, title, published: pubEl ? formatDate(pubEl.textContent) : ''});
-        }
-        return videos;
-      });
-  }
-
-  function fallback(){
-    playerDiv.innerHTML = '<div class="yt-embed"><iframe src="https://www.youtube.com/embed?listType=user_uploads&list=' + CHANNEL_HANDLE + '&rel=0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>';
-    statusDiv.innerHTML = '<div class="last-badge">&#9654; Últimos vídeos del canal</div>';
-    metaDiv.innerHTML = '';
-  }
-
-  function tryFetch(urls, idx){
-    if(idx>=urls.length){ fallback(); return; }
-    fetchRSS(urls[idx]).then(videos => {
-      if(!videos.length){ tryFetch(urls, idx+1); return; }
-      renderGrid(videos);
-    }).catch(() => tryFetch(urls, idx+1));
-  }
-
-  fetch('/api/config').then(r=>r.json()).then(cfg => {
-    var channelId = cfg.youtube_channel_id || 'UCqQhqzgZnTCtHaxCFv6wRhw';
-    tryFetch([
-      'https://www.youtube.com/feeds/videos.xml?channel_id=' + channelId,
-      'https://www.youtube.com/feeds/videos.xml?user=' + (cfg.youtube_handle || CHANNEL_HANDLE)
-    ], 0);
-  }).catch(() => {
-    tryFetch(['https://www.youtube.com/feeds/videos.xml?channel_id=UCqQhqzgZnTCtHaxCFv6wRhw'], 0);
-  });
-})();
-</script>
 </body>
 </html>
