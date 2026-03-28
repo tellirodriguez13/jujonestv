@@ -683,6 +683,8 @@ function eliminarFoto(fotoId, partidoId) {
 // ═══════════════════════════════════════════════════════════
 // ARTÍCULOS
 // ═══════════════════════════════════════════════════════════
+var _articulosMap = {};
+
 function cargarArticulos() {
   fetch('/api/admin/articulos')
     .then(function(r) { return r.json(); })
@@ -690,6 +692,9 @@ function cargarArticulos() {
 }
 
 function renderArticulos(articulos) {
+  _articulosMap = {};
+  articulos.forEach(function(a){ _articulosMap[a.id] = a; });
+
   var tbody = document.getElementById('tbody-articulos');
   if (!articulos.length) {
     tbody.innerHTML = '<tr class="empty-row"><td colspan="4">No hay artículos todavía</td></tr>';
@@ -700,12 +705,12 @@ function renderArticulos(articulos) {
       ? '<span class="badge badge-ok">Publicado</span>'
       : '<span class="badge badge-warn">Borrador</span>';
     return '<tr>' +
-      '<td><strong>' + a.titulo + '</strong></td>' +
+      '<td><strong>' + escHtml(a.titulo) + '</strong></td>' +
       '<td>' + estado + '</td>' +
       '<td style="color:#ffffff44;font-size:.8rem">' + fmtFecha(a.created_at) + '</td>' +
       '<td><div class="td-actions">' +
         (a.publicado ? '<a href="/articulos/' + a.slug + '" target="_blank" class="btn btn-ghost btn-sm">Ver</a>' : '') +
-        '<button class="btn btn-ghost btn-sm" onclick="editarArticulo(' + JSON.stringify(a) + ')">Editar</button>' +
+        '<button class="btn btn-ghost btn-sm" onclick="editarArticulo(' + a.id + ')">Editar</button>' +
         '<button class="btn btn-danger btn-sm" onclick="eliminarArticulo(' + a.id + ')">Eliminar</button>' +
       '</div></td>' +
     '</tr>';
@@ -722,7 +727,8 @@ function abrirModalArticulo() {
   abrirModal('modal-articulo');
 }
 
-function editarArticulo(a) {
+function editarArticulo(id) {
+  var a = _articulosMap[id]; if(!a) return;
   document.getElementById('modal-articulo-title').textContent = 'Editar artículo';
   document.getElementById('articulo-edit-id').value = a.id;
   document.getElementById('articulo-titulo').value = a.titulo;
