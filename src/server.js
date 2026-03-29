@@ -12,17 +12,36 @@ const adminRouter = require('./routes/admin');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// ─── Cabeceras de seguridad ───────────────────────────────────────────────────
+if (!process.env.SESSION_SECRET) {
+  console.error('ERROR: La variable de entorno SESSION_SECRET no está definida.');
+  process.exit(1);
+}
+
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader(
+    'Content-Security-Policy',
+    [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: https: blob:",
+      "media-src 'self' https://www.youtube.com",
+      "frame-src https://www.youtube.com",
+      "connect-src 'self'",
+      "font-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join('; ')
+  );
   res.removeHeader('X-Powered-By');
   next();
 });
 
-// ─── Rate limiting global ─────────────────────────────────────────────────────
 const requestCounts = new Map();
 const RATE_LIMIT = 120;
 const RATE_WINDOW = 60 * 1000;
@@ -51,33 +70,46 @@ setInterval(() => {
   }
 }, 5 * 60 * 1000);
 
-// ─── Middleware ───────────────────────────────────────────────────────────────
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(session({
-  secret: process.env.SESSION_SECRET || 'jujonestv-secret-2026',
-  resave: false,
-  saveUninitialized: false,
-  cookie: { secure: false, maxAge: 24 * 60 * 60 * 1000 }
+const allowedOrigins = (process.env.CORS_ORIGINS || 'https://jujonestv.up.railway.app')
+  .split(',')
+  .map(o => o.trim());
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin && process.env.NODE_ENV !== 'production') return callback(null, true);
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    callback(new Error(`Origen no permitido por CORS: ${origin}`));
+  },
+  credentials: true,
 }));
 
-// ─── Static files ─────────────────────────────────────────────────────────────
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.use(session({
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    secure: process.env.NODE_ENV === 'production',
+    httpOnly: true,
+    sameSite: 'lax',
+    maxAge: 24 * 60 * 60 * 1000,
+  },
+}));
+
 app.use(express.static(path.join(__dirname, '../public')));
 app.use('/uploads', express.static(path.join(__dirname, '../public/uploads')));
 
-// ─── Routes ───────────────────────────────────────────────────────────────────
 app.use('/api/auth', authRouter);
 app.use('/api', apiRouter);
 app.use('/admin', adminRouter);
 
-// ─── Pages ────────────────────────────────────────────────────────────────────
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, '../public/index.html')));
 app.get('/galeria', (req, res) => res.sendFile(path.join(__dirname, '../public/galeria.html')));
 app.get('/articulos', (req, res) => res.sendFile(path.join(__dirname, '../public/articulos.html')));
 app.get('/articulos/:slug', (req, res) => res.sendFile(path.join(__dirname, '../public/articulos.html')));
 
-// ─── Arranque: inicializar BD primero, luego escuchar ────────────────────────
 initDB()
   .then(() => {
     app.listen(PORT, () => {
