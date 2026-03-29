@@ -1,9 +1,14 @@
 const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
 
+if (!process.env.DATABASE_URL) {
+  console.error('ERROR: La variable DATABASE_URL no está definida.');
+  process.exit(1);
+}
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
+  ssl: { rejectUnauthorized: false },
 });
 
 async function initDB() {
@@ -50,22 +55,14 @@ async function initDB() {
         clave TEXT PRIMARY KEY,
         valor TEXT NOT NULL
       );
+
+      CREATE TABLE IF NOT EXISTS login_attempts (
+        username        VARCHAR(64) PRIMARY KEY,
+        intentos        INT NOT NULL DEFAULT 0,
+        bloqueado_hasta TIMESTAMPTZ
+      );
     `);
 
-    // Admin por defecto
-    const adminRes = await client.query('SELECT id FROM users WHERE username = $1', ['admin']);
-    if (adminRes.rows.length === 0) {
-      const hash = bcrypt.hashSync('jujonestv2026', 10);
-      await client.query(
-        'INSERT INTO users (username, password, role) VALUES ($1, $2, $3)',
-        ['admin', hash, 'admin']
-      );
-      console.log('Admin creado: admin / jujonestv2026');
-    } else {
-      await client.query("UPDATE users SET role = 'admin' WHERE username = 'admin' AND role != 'admin'");
-    }
-
-    // Config por defecto
     const configDefaults = [
       ['stat_videos', '+120'],
       ['stat_clubes', '35'],
@@ -81,16 +78,30 @@ async function initDB() {
       );
     }
 
-    // Partido de ejemplo
-    const partidoRes = await client.query('SELECT id FROM partidos WHERE id = $1', ['recreativo-vs-real-jaen']);
-    if (partidoRes.rows.length === 0) {
+    const { rows } = await client.query(
+      'SELECT id FROM users WHERE username = $1', ['admin']
+    );
+    if (rows.length === 0) {
+      const hash = bcrypt.hashSync('CambiaEsto2026!', 10);
       await client.query(
-        'INSERT INTO partidos (id, titulo, fecha, descripcion, portada) VALUES ($1, $2, $3, $4, $5)',
-        ['recreativo-vs-real-jaen', 'Recreativo de Huelva vs Real Jaen', '21/03/2026', 'Partido de la jornada en el Estadio Colombino.', null]
+        'INSERT INTO users (username, password, role) VALUES ($1, $2, $3)',
+        ['admin', hash, 'admin']
+      );
+      console.log('Admin creado. Usuario: admin / Contraseña: CambiaEsto2026!');
+      console.log('CAMBIALA DESDE EL PANEL EN CUANTO ENTRES.');
+    } else {
+      await client.query(
+        "UPDATE users SET role = 'admin' WHERE username = 'admin' AND role != 'admin'"
       );
     }
 
-    console.log('Base de datos PostgreSQL lista');
+    await client.query(`
+      INSERT INTO partidos (id, titulo, fecha, descripcion, portada)
+      VALUES ('recreativo-vs-real-jaen', 'Recreativo de Huelva vs Real Jaen', '21/03/2026', 'Partido de la jornada en el Estadio Colombino.', null)
+      ON CONFLICT (id) DO NOTHING
+    `);
+
+    console.log('Base de datos PostgreSQL inicializada correctamente.');
   } finally {
     client.release();
   }
