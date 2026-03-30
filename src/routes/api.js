@@ -3,11 +3,26 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const bcrypt = require('bcryptjs');
+const cloudinary = require('cloudinary').v2;
 const { pool } = require('../db');
-const { requireAuth, requireAdmin, validateString, validateSlug, validatePublicado, validateFecha, validateConfig } = require('../middleware');
+const {
+  requireAuth, requireAdmin,
+  validateString, validateSlug, validatePublicado, validateFecha, validateConfig,
+} = require('../middleware');
 
 const router = express.Router();
 
+// ─── Cloudinary ───────────────────────────────────────────────────────────────
+// Variables de entorno requeridas en Railway:
+//   CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key:    process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+  secure: true,
+});
+
+// ─── Sanitizador HTML ─────────────────────────────────────────────────────────
 let sanitizeHtml;
 try {
   sanitizeHtml = require('sanitize-html');
@@ -24,65 +39,78 @@ try {
 }
 
 const SANITIZE_OPTS = {
-  allowedTags: ['h1','h2','h3','h4','h5','h6','p','br','ul','ol','li','strong','em','a','img','blockquote','code','pre','table','thead','tbody','tr','th','td','span','div','figure','figcaption'],
-  allowedAttributes: { 'a': ['href','target','rel'], 'img': ['src','alt','width','height'], '*': ['class'] },
-  transformTags: { 'a': (tagName, attribs) => ({ tagName, attribs: { ...attribs, rel: 'noopener noreferrer' } }) },
+  allowedTags: [
+    'h1','h2','h3','h4','h5','h6','p','br','ul','ol','li',
+    'strong','em','a','img','blockquote','code','pre','table',
+    'thead','tbody','tr','th','td','span','div','figure','figcaption',
+  ],
+  allowedAttributes: {
+    'a': ['href', 'target', 'rel'],
+    'img': ['src', 'alt', 'width', 'height'],
+    '*': ['class'],
+  },
+  transformTags: {
+    'a': (tagName, attribs) => ({
+      tagName,
+      attribs: { ...attribs, rel: 'noopener noreferrer' },
+    }),
+  },
 };
 
-const UPLOAD_BASE = path.resolve(__dirname, '../../public/uploads/galeria');
-const UPLOAD_ARTICULOS = path.resolve(__dirname, '../../public/uploads/articulos');
+// ─── Multer: memoria (los archivos se suben a Cloudinary, no al disco) ────────
 const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+const ALLOWED_MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
-function isMimeAllowed(filePath) {
-  try {
-    const fd = fs.openSync(filePath, 'r');
-    const buf = Buffer.alloc(12);
-    fs.readSync(fd, buf, 0, 12, 0);
-    fs.closeSync(fd);
-    if (buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF) return true;
-    if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4E && buf[3] === 0x47) return true;
-    if (buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x38) return true;
-    if (buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46 && buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50) return true;
-    return false;
-  } catch { return false; }
+const storage = multer.memoryStorage();
+
+function fileFilter(req, file, cb) {
+  const ext = path.extname(file.originalname).toLowerCase();
+  const mime = file.mimetype;
+  cb(null, ALLOWED_EXTENSIONS.includes(ext) && ALLOWED_MIMES.includes(mime));
 }
 
-function verificarMimeYEliminar(file) {
-  if (!file) return true;
-  if (!isMimeAllowed(file.path)) {
-    try { fs.unlinkSync(file.path); } catch {}
-    return false;
-  }
-  return true;
+const upload = multer({
+  storage,
+  limits: { fileSize: 20 * 1024 * 1024 },
+  fileFilter,
+});
+
+const uploadArticulo = multer({
+  storage,
+  limits: { fileSize: 20 * 1024 * 1024 },
+  fileFilter,
+});
+
+// ─── Helper: subir buffer a Cloudinary ───────────────────────────────────────
+function subirACloudinary(buffer, folder, publicId) {
+  return new Promise((resolve, reject) => {
+    const opts = { folder, resource_type: 'image' };
+    if (publicId) opts.public_id = publicId;
+    const stream = cloudinary.uploader.upload_stream(opts, (err, result) => {
+      if (err) return reject(err);
+      resolve(result);
+    });
+    stream.end(buffer);
+  });
 }
 
+// ─── Helper: error interno seguro ────────────────────────────────────────────
 function serverError(res, context, err) {
   console.error(`[api/${context}]`, err);
   res.status(500).json({ error: 'Error interno del servidor' });
 }
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const partidoId = req.params.id || req.body.partido_id || 'tmp';
-    if (!validateSlug(partidoId)) return cb(new Error('ID de partido inválido'));
-    const dir = path.join(UPLOAD_BASE, partidoId);
-    const resolved = path.resolve(dir);
-    if (!resolved.startsWith(UPLOAD_BASE)) return cb(new Error('Ruta no permitida'));
-    fs.mkdirSync(dir, { recursive: true });
-    cb(null, dir);
-  },
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, Date.now() + '-' + Math.round(Math.random() * 1e6) + ext);
-  }
-});
-
-const upload = multer({ storage, limits: { fileSize: 20 * 1024 * 1024 }, fileFilter: (req, file, cb) => { cb(null, ALLOWED_EXTENSIONS.includes(path.extname(file.originalname).toLowerCase())); } });
-const uploadArticulo = multer({ storage: multer.diskStorage({ destination: (req, file, cb) => { fs.mkdirSync(UPLOAD_ARTICULOS, { recursive: true }); cb(null, UPLOAD_ARTICULOS); }, filename: (req, file, cb) => { cb(null, Date.now() + path.extname(file.originalname).toLowerCase()); } }), limits: { fileSize: 20 * 1024 * 1024 }, fileFilter: (req, file, cb) => { cb(null, ALLOWED_EXTENSIONS.includes(path.extname(file.originalname).toLowerCase())); } });
+// ─── PUBLIC ───────────────────────────────────────────────────────────────────
 
 router.get('/partidos', async (req, res) => {
   try {
-    const { rows } = await pool.query(`SELECT p.*, COUNT(f.id)::int AS num_fotos FROM partidos p LEFT JOIN fotos f ON f.partido_id = p.id GROUP BY p.id ORDER BY p.created_at DESC`);
+    const { rows } = await pool.query(`
+      SELECT p.*, COUNT(f.id)::int AS num_fotos
+      FROM partidos p
+      LEFT JOIN fotos f ON f.partido_id = p.id
+      GROUP BY p.id
+      ORDER BY p.created_at DESC
+    `);
     res.json(rows);
   } catch (e) { serverError(res, 'partidos/list', e); }
 });
@@ -91,7 +119,10 @@ router.get('/partidos/:id', async (req, res) => {
   try {
     const { rows } = await pool.query('SELECT * FROM partidos WHERE id = $1', [req.params.id]);
     if (!rows[0]) return res.status(404).json({ error: 'No encontrado' });
-    const fotos = await pool.query('SELECT * FROM fotos WHERE partido_id = $1 ORDER BY orden ASC, created_at ASC', [req.params.id]);
+    const fotos = await pool.query(
+      'SELECT * FROM fotos WHERE partido_id = $1 ORDER BY orden ASC, created_at ASC',
+      [req.params.id]
+    );
     res.json({ ...rows[0], fotos: fotos.rows });
   } catch (e) { serverError(res, 'partidos/get', e); }
 });
@@ -107,28 +138,38 @@ router.get('/config', async (req, res) => {
 
 router.get('/articulos', async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT id, titulo, slug, imagen, contenido, created_at FROM articulos WHERE publicado = 1 ORDER BY created_at DESC');
+    const { rows } = await pool.query(
+      'SELECT id, titulo, slug, imagen, contenido, created_at FROM articulos WHERE publicado = 1 ORDER BY created_at DESC'
+    );
     res.json(rows);
   } catch (e) { serverError(res, 'articulos/list', e); }
 });
 
 router.get('/articulos/:slug', async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT * FROM articulos WHERE slug = $1 AND publicado = 1', [req.params.slug]);
+    const { rows } = await pool.query(
+      'SELECT * FROM articulos WHERE slug = $1 AND publicado = 1',
+      [req.params.slug]
+    );
     if (!rows[0]) return res.status(404).json({ error: 'No encontrado' });
     res.json(rows[0]);
   } catch (e) { serverError(res, 'articulos/get', e); }
 });
 
+// ─── PARTIDOS ADMIN ───────────────────────────────────────────────────────────
+
 router.post('/partidos', requireAuth, requireAdmin, async (req, res) => {
   const { id, titulo, fecha, descripcion } = req.body;
   if (!id || !titulo) return res.status(400).json({ error: 'id y titulo son obligatorios' });
-  if (!validateSlug(id)) return res.status(400).json({ error: 'El id solo puede contener minúsculas, números y guiones' });
-  if (!validateString(titulo, 200)) return res.status(400).json({ error: 'Título inválido' });
-  if (!validateFecha(fecha)) return res.status(400).json({ error: 'Fecha inválida' });
-  if (descripcion && !validateString(descripcion, 2000)) return res.status(400).json({ error: 'Descripción demasiado larga' });
+  if (!validateSlug(id)) return res.status(400).json({ error: 'El id solo puede contener minúsculas, números y guiones (máx. 100 caracteres)' });
+  if (!validateString(titulo, 200)) return res.status(400).json({ error: 'El título es inválido o demasiado largo (máx. 200 caracteres)' });
+  if (!validateFecha(fecha)) return res.status(400).json({ error: 'Formato de fecha inválido' });
+  if (descripcion && !validateString(descripcion, 2000)) return res.status(400).json({ error: 'La descripción es demasiado larga (máx. 2000 caracteres)' });
   try {
-    await pool.query('INSERT INTO partidos (id, titulo, fecha, descripcion) VALUES ($1, $2, $3, $4)', [id, titulo, fecha || null, descripcion || null]);
+    await pool.query(
+      'INSERT INTO partidos (id, titulo, fecha, descripcion) VALUES ($1, $2, $3, $4)',
+      [id, titulo, fecha || null, descripcion || null]
+    );
     res.json({ ok: true, id });
   } catch (e) {
     if (e.code === '23505') return res.status(409).json({ error: 'Ya existe un partido con ese id' });
@@ -138,44 +179,78 @@ router.post('/partidos', requireAuth, requireAdmin, async (req, res) => {
 
 router.put('/partidos/:id', requireAuth, requireAdmin, async (req, res) => {
   const { titulo, fecha, descripcion, portada } = req.body;
-  if (titulo !== undefined && !validateString(titulo, 200)) return res.status(400).json({ error: 'Título inválido' });
-  if (!validateFecha(fecha)) return res.status(400).json({ error: 'Fecha inválida' });
-  if (descripcion && !validateString(descripcion, 2000)) return res.status(400).json({ error: 'Descripción demasiado larga' });
+  if (titulo !== undefined && !validateString(titulo, 200)) return res.status(400).json({ error: 'El título es inválido o demasiado largo (máx. 200 caracteres)' });
+  if (!validateFecha(fecha)) return res.status(400).json({ error: 'Formato de fecha inválido' });
+  if (descripcion && !validateString(descripcion, 2000)) return res.status(400).json({ error: 'La descripción es demasiado larga (máx. 2000 caracteres)' });
+  if (portada && !validateString(portada, 300)) return res.status(400).json({ error: 'Valor de portada inválido' });
   try {
-    await pool.query('UPDATE partidos SET titulo=$1, fecha=$2, descripcion=$3, portada=$4 WHERE id=$5', [titulo, fecha || null, descripcion || null, portada || null, req.params.id]);
+    await pool.query(
+      'UPDATE partidos SET titulo=$1, fecha=$2, descripcion=$3, portada=$4 WHERE id=$5',
+      [titulo, fecha || null, descripcion || null, portada || null, req.params.id]
+    );
     res.json({ ok: true });
   } catch (e) { serverError(res, 'partidos/update', e); }
 });
 
 router.delete('/partidos/:id', requireAuth, requireAdmin, async (req, res) => {
   try {
+    // Borrar fotos del partido en Cloudinary
+    const { rows: fotos } = await pool.query('SELECT * FROM fotos WHERE partido_id = $1', [req.params.id]);
+    for (const foto of fotos) {
+      if (foto.cloudinary_id) {
+        try { await cloudinary.uploader.destroy(foto.cloudinary_id); } catch {}
+      }
+    }
     await pool.query('DELETE FROM fotos WHERE partido_id = $1', [req.params.id]);
     await pool.query('DELETE FROM partidos WHERE id = $1', [req.params.id]);
     res.json({ ok: true });
   } catch (e) { serverError(res, 'partidos/delete', e); }
 });
 
+// ─── FOTOS ────────────────────────────────────────────────────────────────────
+
 router.post('/partidos/:id/fotos', requireAuth, requireAdmin, upload.array('fotos', 200), async (req, res) => {
   const partidoId = req.params.id;
-  const archivosValidos = [];
-  for (const file of (req.files || [])) {
-    if (verificarMimeYEliminar(file)) archivosValidos.push(file);
+  if (!req.files || req.files.length === 0) {
+    return res.status(400).json({ error: 'No se subió ningún archivo válido' });
   }
-  if (archivosValidos.length === 0) return res.status(400).json({ error: 'No se subió ningún archivo válido' });
+
   try {
     const { rows } = await pool.query('SELECT * FROM partidos WHERE id = $1', [partidoId]);
     if (!rows[0]) return res.status(404).json({ error: 'Partido no encontrado' });
     const partido = rows[0];
+
     const inserted = [];
-    for (const file of archivosValidos) {
-      await pool.query('INSERT INTO fotos (partido_id, filename) VALUES ($1, $2)', [partidoId, file.filename]);
-      inserted.push(file.filename);
-      if (!partido.portada) {
-        await pool.query('UPDATE partidos SET portada = $1 WHERE id = $2', [file.filename, partidoId]);
-        partido.portada = file.filename;
+    const rechazados = [];
+
+    for (const file of req.files) {
+      try {
+        const result = await subirACloudinary(
+          file.buffer,
+          `jujonestv/galeria/${partidoId}`,
+        );
+        // Guardamos la URL segura y el public_id de Cloudinary
+        await pool.query(
+          'INSERT INTO fotos (partido_id, filename, cloudinary_id) VALUES ($1, $2, $3)',
+          [partidoId, result.secure_url, result.public_id]
+        );
+        inserted.push(result.secure_url);
+
+        if (!partido.portada) {
+          await pool.query('UPDATE partidos SET portada = $1 WHERE id = $2', [result.secure_url, partidoId]);
+          partido.portada = result.secure_url;
+        }
+      } catch (uploadErr) {
+        console.error('[api/fotos] Error subiendo a Cloudinary:', uploadErr);
+        rechazados.push(file.originalname);
       }
     }
-    res.json({ ok: true, count: inserted.length, files: inserted });
+
+    if (inserted.length === 0) {
+      return res.status(500).json({ error: 'No se pudo subir ningún archivo' });
+    }
+
+    res.json({ ok: true, count: inserted.length, files: inserted, rechazados });
   } catch (e) { serverError(res, 'fotos/upload', e); }
 });
 
@@ -184,7 +259,12 @@ router.delete('/fotos/:id', requireAuth, requireAdmin, async (req, res) => {
     const { rows } = await pool.query('SELECT * FROM fotos WHERE id = $1', [req.params.id]);
     if (!rows[0]) return res.status(404).json({ error: 'Foto no encontrada' });
     const foto = rows[0];
-    try { fs.unlinkSync(path.join(UPLOAD_BASE, foto.partido_id, foto.filename)); } catch {}
+
+    // Borrar de Cloudinary si tenemos el public_id
+    if (foto.cloudinary_id) {
+      try { await cloudinary.uploader.destroy(foto.cloudinary_id); } catch {}
+    }
+
     await pool.query('DELETE FROM fotos WHERE id = $1', [req.params.id]);
     res.json({ ok: true });
   } catch (e) { serverError(res, 'fotos/delete', e); }
@@ -199,6 +279,8 @@ router.put('/fotos/:id/portada', requireAuth, requireAdmin, async (req, res) => 
   } catch (e) { serverError(res, 'fotos/portada', e); }
 });
 
+// ─── ARTÍCULOS ADMIN ──────────────────────────────────────────────────────────
+
 router.get('/admin/articulos', requireAuth, async (req, res) => {
   try {
     const { rows } = await pool.query('SELECT * FROM articulos ORDER BY created_at DESC');
@@ -208,30 +290,72 @@ router.get('/admin/articulos', requireAuth, async (req, res) => {
 
 router.post('/articulos', requireAuth, uploadArticulo.single('imagen'), async (req, res) => {
   const { titulo, contenido, publicado } = req.body;
-  if (!titulo || !validateString(titulo, 300)) return res.status(400).json({ error: 'Título inválido' });
-  if (!validatePublicado(publicado)) return res.status(400).json({ error: 'Campo publicado inválido' });
-  if (req.file && !verificarMimeYEliminar(req.file)) return res.status(400).json({ error: 'Imagen no válida' });
+  if (!titulo) return res.status(400).json({ error: 'titulo es obligatorio' });
+  if (!validateString(titulo, 300)) return res.status(400).json({ error: 'El título es inválido o demasiado largo (máx. 300 caracteres)' });
+  if (!validatePublicado(publicado)) return res.status(400).json({ error: 'El campo publicado debe ser 0 o 1' });
+  if (contenido && typeof contenido !== 'string') return res.status(400).json({ error: 'Contenido inválido' });
+
   const contenidoSanitizado = contenido ? sanitizeHtml(contenido, SANITIZE_OPTS) : '';
-  const slug = titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').substring(0, 80);
-  const imagen = req.file ? `/uploads/articulos/${req.file.filename}` : null;
+  const slug = titulo
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .substring(0, 80);
+
+  let imagen = null;
+  if (req.file) {
+    try {
+      const result = await subirACloudinary(req.file.buffer, 'jujonestv/articulos');
+      imagen = result.secure_url;
+    } catch (e) {
+      return serverError(res, 'articulos/create/imagen', e);
+    }
+  }
+
   try {
-    const { rows } = await pool.query('INSERT INTO articulos (titulo, slug, contenido, imagen, publicado) VALUES ($1, $2, $3, $4, $5) RETURNING id', [titulo, slug, contenidoSanitizado, imagen, publicado === '1' ? 1 : 0]);
+    const { rows } = await pool.query(
+      'INSERT INTO articulos (titulo, slug, contenido, imagen, publicado) VALUES ($1, $2, $3, $4, $5) RETURNING id',
+      [titulo, slug, contenidoSanitizado, imagen, publicado === '1' ? 1 : 0]
+    );
     res.json({ ok: true, id: rows[0].id, slug });
   } catch (e) { serverError(res, 'articulos/create', e); }
 });
 
 router.put('/articulos/:id', requireAuth, uploadArticulo.single('imagen'), async (req, res) => {
   const { titulo, contenido, publicado } = req.body;
-  if (titulo !== undefined && !validateString(titulo, 300)) return res.status(400).json({ error: 'Título inválido' });
-  if (!validatePublicado(publicado)) return res.status(400).json({ error: 'Campo publicado inválido' });
-  if (req.file && !verificarMimeYEliminar(req.file)) return res.status(400).json({ error: 'Imagen no válida' });
+  if (titulo !== undefined && !validateString(titulo, 300)) return res.status(400).json({ error: 'El título es inválido o demasiado largo (máx. 300 caracteres)' });
+  if (!validatePublicado(publicado)) return res.status(400).json({ error: 'El campo publicado debe ser 0 o 1' });
+  if (contenido !== undefined && typeof contenido !== 'string') return res.status(400).json({ error: 'Contenido inválido' });
+
   const contenidoSanitizado = contenido !== undefined ? sanitizeHtml(contenido, SANITIZE_OPTS) : undefined;
+
   try {
     const { rows } = await pool.query('SELECT * FROM articulos WHERE id = $1', [req.params.id]);
     if (!rows[0]) return res.status(404).json({ error: 'No encontrado' });
-    const a = rows[0];
-    const imagen = req.file ? `/uploads/articulos/${req.file.filename}` : a.imagen;
-    await pool.query('UPDATE articulos SET titulo=$1, contenido=$2, publicado=$3, imagen=$4, updated_at=NOW() WHERE id=$5', [titulo || a.titulo, contenidoSanitizado !== undefined ? contenidoSanitizado : a.contenido, publicado !== undefined ? (publicado === '1' ? 1 : 0) : a.publicado, imagen, req.params.id]);
+    const articulo = rows[0];
+
+    let imagen = articulo.imagen;
+    if (req.file) {
+      try {
+        const result = await subirACloudinary(req.file.buffer, 'jujonestv/articulos');
+        imagen = result.secure_url;
+      } catch (e) {
+        return serverError(res, 'articulos/update/imagen', e);
+      }
+    }
+
+    await pool.query(
+      'UPDATE articulos SET titulo=$1, contenido=$2, publicado=$3, imagen=$4, updated_at=NOW() WHERE id=$5',
+      [
+        titulo || articulo.titulo,
+        contenidoSanitizado !== undefined ? contenidoSanitizado : articulo.contenido,
+        publicado !== undefined ? (publicado === '1' ? 1 : 0) : articulo.publicado,
+        imagen,
+        req.params.id,
+      ]
+    );
     res.json({ ok: true });
   } catch (e) { serverError(res, 'articulos/update', e); }
 });
@@ -243,18 +367,27 @@ router.delete('/articulos/:id', requireAuth, async (req, res) => {
   } catch (e) { serverError(res, 'articulos/delete', e); }
 });
 
+// ─── CONFIG ADMIN ─────────────────────────────────────────────────────────────
+
 router.put('/config', requireAuth, requireAdmin, async (req, res) => {
   const updates = req.body;
-  if (!updates || typeof updates !== 'object' || Array.isArray(updates)) return res.status(400).json({ error: 'Body inválido' });
+  if (!updates || typeof updates !== 'object' || Array.isArray(updates)) {
+    return res.status(400).json({ error: 'Body inválido' });
+  }
   const error = validateConfig(updates);
   if (error) return res.status(400).json({ error });
   try {
     for (const [k, v] of Object.entries(updates)) {
-      await pool.query('INSERT INTO config (clave, valor) VALUES ($1, $2) ON CONFLICT (clave) DO UPDATE SET valor = $2', [k, String(v)]);
+      await pool.query(
+        'INSERT INTO config (clave, valor) VALUES ($1, $2) ON CONFLICT (clave) DO UPDATE SET valor = $2',
+        [k, String(v)]
+      );
     }
     res.json({ ok: true });
   } catch (e) { serverError(res, 'config/update', e); }
 });
+
+// ─── USUARIOS ADMIN ───────────────────────────────────────────────────────────
 
 router.get('/admin/usuarios', requireAuth, requireAdmin, async (req, res) => {
   try {
@@ -265,28 +398,39 @@ router.get('/admin/usuarios', requireAuth, requireAdmin, async (req, res) => {
 
 router.post('/admin/usuarios', requireAuth, requireAdmin, async (req, res) => {
   const { username, password, role } = req.body;
-  if (!username || !password) return res.status(400).json({ error: 'username y password obligatorios' });
-  if (!validateString(username, 64) || !/^[a-zA-Z0-9_.-]+$/.test(username)) return res.status(400).json({ error: 'Username inválido' });
-  if (typeof password !== 'string' || password.length < 8 || password.length > 128) return res.status(400).json({ error: 'Contraseña entre 8 y 128 caracteres' });
+  if (!username || !password) return res.status(400).json({ error: 'username y password son obligatorios' });
+  if (!validateString(username, 64) || !/^[a-zA-Z0-9_.-]+$/.test(username)) {
+    return res.status(400).json({ error: 'Username inválido (solo letras, números, _ . -; máx. 64 caracteres)' });
+  }
+  if (typeof password !== 'string' || password.length < 8 || password.length > 128) {
+    return res.status(400).json({ error: 'La contraseña debe tener entre 8 y 128 caracteres' });
+  }
   const userRole = ['admin', 'redactor'].includes(role) ? role : 'redactor';
   try {
     const hash = bcrypt.hashSync(password, 10);
-    const { rows } = await pool.query('INSERT INTO users (username, password, role) VALUES ($1, $2, $3) RETURNING id', [username, hash, userRole]);
+    const { rows } = await pool.query(
+      'INSERT INTO users (username, password, role) VALUES ($1, $2, $3) RETURNING id',
+      [username, hash, userRole]
+    );
     res.json({ ok: true, id: rows[0].id });
   } catch (e) {
-    if (e.code === '23505') return res.status(409).json({ error: 'Usuario ya existe' });
+    if (e.code === '23505') return res.status(409).json({ error: 'Ese nombre de usuario ya existe' });
     serverError(res, 'admin/usuarios/create', e);
   }
 });
 
 router.put('/admin/usuarios/:id', requireAuth, requireAdmin, async (req, res) => {
   const { password, role } = req.body;
-  if (password !== undefined && (typeof password !== 'string' || password.length < 8 || password.length > 128)) return res.status(400).json({ error: 'Contraseña entre 8 y 128 caracteres' });
+  if (password !== undefined && (typeof password !== 'string' || password.length < 8 || password.length > 128)) {
+    return res.status(400).json({ error: 'La contraseña debe tener entre 8 y 128 caracteres' });
+  }
   try {
     const { rows } = await pool.query('SELECT * FROM users WHERE id = $1', [req.params.id]);
     if (!rows[0]) return res.status(404).json({ error: 'Usuario no encontrado' });
     const user = rows[0];
-    if (user.username === 'admin' && role && role !== 'admin') return res.status(403).json({ error: 'No se puede cambiar el rol del admin principal' });
+    if (user.username === 'admin' && role && role !== 'admin') {
+      return res.status(403).json({ error: 'No se puede cambiar el rol del admin principal' });
+    }
     const newRole = ['admin', 'redactor'].includes(role) ? role : user.role;
     if (password) {
       const hash = bcrypt.hashSync(password, 10);
