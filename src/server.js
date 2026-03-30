@@ -26,13 +26,13 @@ app.use((req, res, next) => {
     'Content-Security-Policy',
     [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com",
+      "script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com https://api.allorigins.win",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "img-src 'self' data: https: blob:",
+      "font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
+      "img-src 'self' data: https: blob: http:",
       "media-src 'self' https://www.youtube.com",
       "frame-src https://www.youtube.com",
-      "connect-src 'self'",
-      "font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",,
+      "connect-src 'self' https://api.allorigins.win https://www.youtube.com",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -50,16 +50,10 @@ app.use((req, res, next) => {
   const ip = req.ip || req.connection.remoteAddress;
   const now = Date.now();
   const entry = requestCounts.get(ip) || { count: 0, windowStart: now };
-  if (now - entry.windowStart > RATE_WINDOW) {
-    entry.count = 1;
-    entry.windowStart = now;
-  } else {
-    entry.count += 1;
-  }
+  if (now - entry.windowStart > RATE_WINDOW) { entry.count = 1; entry.windowStart = now; }
+  else entry.count += 1;
   requestCounts.set(ip, entry);
-  if (entry.count > RATE_LIMIT) {
-    return res.status(429).json({ error: 'Demasiadas peticiones. Espera un momento.' });
-  }
+  if (entry.count > RATE_LIMIT) return res.status(429).json({ error: 'Demasiadas peticiones. Espera un momento.' });
   next();
 });
 
@@ -70,9 +64,7 @@ setInterval(() => {
   }
 }, 5 * 60 * 1000);
 
-const allowedOrigins = (process.env.CORS_ORIGINS || 'https://jujonestv.up.railway.app')
-  .split(',')
-  .map(o => o.trim());
+const allowedOrigins = (process.env.CORS_ORIGINS || 'https://jujonestv.up.railway.app').split(',').map(o => o.trim());
 
 app.use(cors({
   origin: (origin, callback) => {
