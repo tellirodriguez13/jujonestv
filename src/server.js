@@ -2,7 +2,6 @@ const express = require('express');
 const session = require('express-session');
 const cors = require('cors');
 const path = require('path');
-const fs = require('fs');
 
 const { initDB } = require('./db');
 const authRouter = require('./routes/auth');
@@ -12,11 +11,17 @@ const adminRouter = require('./routes/admin');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// ─── Validación de variables de entorno obligatorias ─────────────────────────
 if (!process.env.SESSION_SECRET) {
   console.error('ERROR: La variable de entorno SESSION_SECRET no está definida.');
+  console.error('Genera un valor seguro con: node -e "console.log(require(\'crypto\').randomBytes(64).toString(\'hex\'))"');
   process.exit(1);
 }
 
+// ─── Trust proxy (Railway) ────────────────────────────────────────────────────
+app.set('trust proxy', 1);
+
+// ─── Cabeceras de seguridad ───────────────────────────────────────────────────
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
@@ -26,13 +31,14 @@ app.use((req, res, next) => {
     'Content-Security-Policy',
     [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com https://api.allorigins.win",
+      "script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
-      "img-src 'self' data: https: blob: http:",
+      // res.cloudinary.com: sirve las imágenes subidas
+      "img-src 'self' data: https://res.cloudinary.com blob:",
       "media-src 'self' https://www.youtube.com",
       "frame-src https://www.youtube.com",
-      "connect-src 'self' https://api.allorigins.win https://www.youtube.com",
+      "connect-src 'self'",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -42,6 +48,7 @@ app.use((req, res, next) => {
   next();
 });
 
+// ─── Rate limiting global ─────────────────────────────────────────────────────
 const requestCounts = new Map();
 const RATE_LIMIT = 120;
 const RATE_WINDOW = 60 * 1000;
@@ -50,10 +57,16 @@ app.use((req, res, next) => {
   const ip = req.ip || req.connection.remoteAddress;
   const now = Date.now();
   const entry = requestCounts.get(ip) || { count: 0, windowStart: now };
-  if (now - entry.windowStart > RATE_WINDOW) { entry.count = 1; entry.windowStart = now; }
-  else entry.count += 1;
+  if (now - entry.windowStart > RATE_WINDOW) {
+    entry.count = 1;
+    entry.windowStart = now;
+  } else {
+    entry.count += 1;
+  }
   requestCounts.set(ip, entry);
-  if (entry.count > RATE_LIMIT) return res.status(429).json({ error: 'Demasiadas peticiones. Espera un momento.' });
+  if (entry.count > RATE_LIMIT) {
+    return res.status(429).json({ error: 'Demasiadas peticiones. Espera un momento.' });
+  }
   next();
 });
 
@@ -64,7 +77,10 @@ setInterval(() => {
   }
 }, 5 * 60 * 1000);
 
-const allowedOrigins = (process.env.CORS_ORIGINS || 'https://jujonestv.up.railway.app').split(',').map(o => o.trim());
+// ─── Middleware ───────────────────────────────────────────────────────────────
+const allowedOrigins = (process.env.CORS_ORIGINS || 'https://jujonestv.up.railway.app')
+  .split(',')
+  .map(o => o.trim());
 
 app.use(cors({
   origin: (origin, callback) => {
@@ -78,8 +94,6 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.set('trust proxy', 1);
-
 app.use(session({
   secret: process.env.SESSION_SECRET,
   resave: false,
@@ -87,23 +101,27 @@ app.use(session({
   cookie: {
     secure: process.env.NODE_ENV === 'production',
     httpOnly: true,
-    sameSite: 'none',
+    sameSite: 'lax',
     maxAge: 24 * 60 * 60 * 1000,
   },
 }));
 
+// ─── Static files ─────────────────────────────────────────────────────────────
+// Nota: ya no se sirven uploads locales — las imágenes viven en Cloudinary
 app.use(express.static(path.join(__dirname, '../public')));
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+// ─── Routes ───────────────────────────────────────────────────────────────────
 app.use('/api/auth', authRouter);
 app.use('/api', apiRouter);
 app.use('/admin', adminRouter);
 
+// ─── Pages ────────────────────────────────────────────────────────────────────
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, '../public/index.html')));
 app.get('/galeria', (req, res) => res.sendFile(path.join(__dirname, '../public/galeria.html')));
 app.get('/articulos', (req, res) => res.sendFile(path.join(__dirname, '../public/articulos.html')));
 app.get('/articulos/:slug', (req, res) => res.sendFile(path.join(__dirname, '../public/articulos.html')));
 
+// ─── Arranque ─────────────────────────────────────────────────────────────────
 initDB()
   .then(() => {
     app.listen(PORT, () => {
