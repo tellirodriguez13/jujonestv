@@ -14,11 +14,7 @@
     --sidebar:240px;
   }
   html,body{height:100%;background:var(--azul);color:var(--blanco);font-family:'Barlow Condensed',sans-serif}
-
-  /* ── LAYOUT ────────────────────────────────────── */
   .app{display:flex;height:100vh;overflow:hidden}
-
-  /* ── SIDEBAR ───────────────────────────────────── */
   .sidebar{width:var(--sidebar);background:#020215;border-right:1px solid #FEDA8C0d;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
   .sidebar-brand{padding:1.6rem 1.5rem 1.4rem;border-bottom:1px solid #FEDA8C0d}
   .brand-logo{font-family:'Russo One',sans-serif;font-size:1.1rem;letter-spacing:3px;color:var(--dorado)}
@@ -28,28 +24,20 @@
   .user-info{overflow:hidden}
   .user-name{font-size:.85rem;font-weight:700;color:var(--blanco);letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .user-role{font-size:.65rem;color:#ffffff33;letter-spacing:1px;text-transform:uppercase}
-
   nav.sidebar-nav{flex:1;padding:1rem 0}
   .nav-section{padding:.3rem 1.5rem .2rem;font-size:.6rem;color:#ffffff22;letter-spacing:2px;text-transform:uppercase;margin-top:.8rem}
   .nav-item{display:flex;align-items:center;gap:.7rem;padding:.65rem 1.5rem;font-size:.85rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#ffffff44;cursor:pointer;transition:color .15s,background .15s;border-left:2px solid transparent}
   .nav-item:hover{color:#ffffff99;background:#FEDA8C06}
   .nav-item.active{color:var(--dorado);border-left-color:var(--dorado);background:#FEDA8C08}
   .nav-item .icon{font-size:1rem;width:18px;text-align:center;flex-shrink:0}
-  .nav-badge{margin-left:auto;background:#FEDA8C22;border:1px solid #FEDA8C33;color:var(--dorado);font-size:.6rem;padding:.1rem .4rem;border-radius:2px;letter-spacing:1px}
-
   .sidebar-footer{padding:1rem 1.5rem;border-top:1px solid #FEDA8C0d}
   .btn-logout{width:100%;background:transparent;border:1px solid #ffffff11;color:#ffffff33;padding:.55rem;border-radius:4px;font-family:'Barlow Condensed',sans-serif;font-size:.8rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s}
   .btn-logout:hover{border-color:#f87171;color:#f87171}
-
-  /* ── MAIN ──────────────────────────────────────── */
   .main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
   .topbar{padding:1.1rem 2rem;border-bottom:1px solid #FEDA8C0d;display:flex;justify-content:space-between;align-items:center;background:#020215;flex-shrink:0}
   .topbar-title{font-family:'Russo One',sans-serif;font-size:1.3rem;letter-spacing:2px;text-transform:uppercase;color:var(--blanco)}
   .topbar-actions{display:flex;gap:.7rem;align-items:center}
-
   .content{padding:2rem;flex:1}
-
-  /* ── BOTONES ───────────────────────────────────── */
   .btn{display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1.2rem;border-radius:4px;font-family:'Barlow Condensed',sans-serif;font-size:.8rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border:none;transition:all .15s}
   .btn-primary{background:var(--dorado);color:var(--azul)}
   .btn-primary:hover{background:var(--dorado-dark)}
@@ -58,15 +46,9 @@
   .btn-danger{background:transparent;border:1px solid #f8717133;color:#f87171}
   .btn-danger:hover{background:#f8717111}
   .btn-sm{padding:.4rem .8rem;font-size:.72rem}
-  .btn-ok{background:transparent;border:1px solid #4ade8033;color:#4ade80}
-  .btn-ok:hover{background:#4ade8011}
-
-  /* ── TOAST ─────────────────────────────────────── */
   #toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1a1a4a;border:1px solid #FEDA8C33;color:var(--dorado);padding:.8rem 1.4rem;border-radius:4px;font-size:.85rem;font-weight:700;letter-spacing:1px;display:none;z-index:9999;max-width:320px;animation:fadeUp .25s ease}
   #toast.err{border-color:#f8717133;color:#f87171}
   @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-
-  /* ── MODAL ─────────────────────────────────────── */
   .modal-overlay{display:none;position:fixed;inset:0;background:rgba(2,2,21,.85);z-index:1000;align-items:center;justify-content:center}
   .modal-overlay.open{display:flex}
   .modal{background:#080840;border:1px solid #FEDA8C22;border-radius:6px;width:90%;max-width:520px;max-height:85vh;overflow-y:auto}
@@ -76,8 +58,6 @@
   .modal-close:hover{color:var(--dorado)}
   .modal-body{padding:1.6rem}
   .modal-footer{padding:1rem 1.6rem;border-top:1px solid #FEDA8C10;display:flex;justify-content:flex-end;gap:.7rem}
-
-  /* ── FORMS ─────────────────────────────────────── */
   .form-group{margin-bottom:1.2rem}
   .form-label{display:block;font-size:.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#ffffff66;margin-bottom:.4rem}
   .form-control{width:100%;background:#050539;border:1px solid #FEDA8C22;border-radius:4px;padding:.65rem .8rem;color:var(--blanco);font-family:'Barlow',sans-serif;font-size:.9rem;transition:border-color .15s;outline:none}
@@ -87,8 +67,6 @@
   select.form-control{cursor:pointer}
   .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
   .form-hint{font-size:.72rem;color:#ffffff33;margin-top:.3rem}
-
-  /* ── TABLAS ────────────────────────────────────── */
   .table-wrap{overflow-x:auto;border-radius:5px;border:1px solid #FEDA8C10}
   table{width:100%;border-collapse:collapse}
   th{padding:.7rem 1rem;font-size:.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#ffffff33;text-align:left;border-bottom:1px solid #FEDA8C0d;background:#020215;white-space:nowrap}
@@ -101,40 +79,19 @@
   .badge-warn{background:#fbbf2422;color:#fbbf24;border:1px solid #fbbf2433}
   .badge-info{background:#FEDA8C18;color:var(--dorado);border:1px solid #FEDA8C33}
   .badge-muted{background:#ffffff0a;color:#ffffff33;border:1px solid #ffffff11}
-
-  /* ── STATS ─────────────────────────────────────── */
-  .stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;margin-bottom:2rem}
-  .stat-card{background:#020215;border:1px solid #FEDA8C0d;border-radius:5px;padding:1.3rem 1.4rem}
-  .stat-value{font-family:'Russo One',sans-serif;font-size:2rem;color:var(--dorado);letter-spacing:1px}
-  .stat-label{font-size:.72rem;color:#ffffff33;letter-spacing:2px;text-transform:uppercase;margin-top:.3rem}
-
-  /* ── SECCIONES ─────────────────────────────────── */
+  .config-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  @media(max-width:600px){.config-grid{grid-template-columns:1fr}}
   .section{display:none}
   .section.active{display:block}
   .section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:.8rem}
   .section-heading{font-family:'Russo One',sans-serif;font-size:1.1rem;letter-spacing:1px;text-transform:uppercase}
-
-  /* ── USUARIOS ──────────────────────────────────── */
-  .user-row-name{font-weight:700;color:var(--blanco)}
-  .role-select{background:var(--azul3);border:1px solid #FEDA8C22;color:var(--blanco);border-radius:3px;padding:.25rem .5rem;font-family:'Barlow Condensed',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer}
-
-  /* ── CONFIG GRID ───────────────────────────────── */
-  .config-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-  @media(max-width:600px){.config-grid{grid-template-columns:1fr}}
-
-  /* ── EMPTY ─────────────────────────────────────── */
   .empty-row td{text-align:center;color:#ffffff22;padding:2rem;letter-spacing:2px;font-size:.85rem;text-transform:uppercase}
-
-  /* ── VER WEB LINK ──────────────────────────────── */
   .view-web{font-size:.75rem;color:#ffffff33;letter-spacing:1px;text-decoration:none;text-transform:uppercase}
   .view-web:hover{color:var(--dorado)}
 </style>
 </head>
 <body>
-
 <div class="app">
-
-  <!-- ── SIDEBAR ────────────────────────────────── -->
   <aside class="sidebar">
     <div class="sidebar-brand">
       <div class="brand-logo">JUJONES TV</div>
@@ -147,40 +104,23 @@
         <div class="user-role" id="user-role-label">—</div>
       </div>
     </div>
-
     <nav class="sidebar-nav">
       <div class="nav-section">Contenido</div>
-      <div class="nav-item active" data-section="partidos">
-        <span class="icon">⚽</span> Partidos
-      </div>
-      <div class="nav-item" data-section="articulos">
-        <span class="icon">📰</span> Artículos
-      </div>
+      <div class="nav-item active" data-section="partidos"><span class="icon">⚽</span> Partidos</div>
+      <div class="nav-item" data-section="articulos"><span class="icon">📰</span> Artículos</div>
       <div class="nav-section">Ajustes</div>
-      <div class="nav-item" data-section="config">
-        <span class="icon">⚙️</span> Stats &amp; YouTube
-      </div>
-      <div class="nav-item admin-only" data-section="usuarios" style="display:none">
-        <span class="icon">👥</span> Usuarios
-      </div>
+      <div class="nav-item" data-section="config"><span class="icon">⚙️</span> Stats &amp; YouTube</div>
+      <div class="nav-item admin-only" data-section="usuarios" style="display:none"><span class="icon">👥</span> Usuarios</div>
       <div class="nav-section">Web</div>
-      <div class="nav-item" onclick="window.open('/', '_blank')">
-        <span class="icon">🌐</span> Ver web
-      </div>
-      <div class="nav-item" onclick="window.open('/articulos', '_blank')">
-        <span class="icon">📰</span> Ver artículos
-      </div>
-      <div class="nav-item" onclick="window.open('/galeria', '_blank')">
-        <span class="icon">🖼️</span> Ver galería
-      </div>
+      <div class="nav-item" onclick="window.open('/', '_blank')"><span class="icon">🌐</span> Ver web</div>
+      <div class="nav-item" onclick="window.open('/articulos', '_blank')"><span class="icon">📰</span> Ver artículos</div>
+      <div class="nav-item" onclick="window.open('/galeria', '_blank')"><span class="icon">🖼️</span> Ver galería</div>
     </nav>
-
     <div class="sidebar-footer">
       <button class="btn-logout" onclick="logout()">Cerrar sesión</button>
     </div>
   </aside>
 
-  <!-- ── MAIN ───────────────────────────────────── -->
   <div class="main">
     <div class="topbar">
       <div class="topbar-title" id="topbar-title">Partidos</div>
@@ -188,10 +128,8 @@
         <a href="/" target="_blank" class="view-web">← Ver web</a>
       </div>
     </div>
-
     <div class="content">
 
-      <!-- ═══ PARTIDOS ════════════════════════════ -->
       <div class="section active" id="section-partidos">
         <div class="section-head">
           <div class="section-heading">Partidos</div>
@@ -205,7 +143,6 @@
         </div>
       </div>
 
-      <!-- ═══ ARTÍCULOS ═══════════════════════════ -->
       <div class="section" id="section-articulos">
         <div class="section-head">
           <div class="section-heading">Artículos</div>
@@ -219,7 +156,6 @@
         </div>
       </div>
 
-      <!-- ═══ CONFIG ══════════════════════════════ -->
       <div class="section" id="section-config">
         <div class="section-head">
           <div class="section-heading">Stats &amp; YouTube</div>
@@ -235,15 +171,14 @@
         </div>
       </div>
 
-      <!-- ═══ USUARIOS ════════════════════════════ -->
       <div class="section" id="section-usuarios">
         <div class="section-head">
           <div class="section-heading">Gestión de usuarios</div>
           <button class="btn btn-primary" onclick="abrirModalUsuario()">+ Nuevo usuario</button>
         </div>
-        <p style="font-size:.85rem;color:#ffffff33;margin-bottom:1.2rem;line-height:1.5">
-          Los <strong style="color:#ffffff66">redactores</strong> pueden crear y editar artículos y partidos.<br>
-          Los <strong style="color:var(--dorado)">administradores</strong> tienen acceso completo incluyendo la gestión de usuarios.
+        <p style="font-size:.85rem;color:#ffffff55;margin-bottom:1.2rem;line-height:1.5">
+          Los <strong style="color:#ffffff88">redactores</strong> pueden crear y editar artículos.<br>
+          Los <strong style="color:var(--dorado)">administradores</strong> tienen acceso completo.
         </p>
         <div class="table-wrap">
           <table>
@@ -253,11 +188,11 @@
         </div>
       </div>
 
-    </div><!-- /content -->
-  </div><!-- /main -->
-</div><!-- /app -->
+    </div>
+  </div>
+</div>
 
-<!-- ── MODAL PARTIDO ─────────────────────────── -->
+<!-- MODAL PARTIDO -->
 <div class="modal-overlay" id="modal-partido">
   <div class="modal">
     <div class="modal-header">
@@ -269,22 +204,11 @@
       <div class="form-group">
         <label class="form-label">ID del partido (slug URL)</label>
         <input id="partido-id" class="form-control" placeholder="recreativo-vs-real-jaen">
-        <div class="form-hint">Solo minúsculas, números y guiones. No se puede cambiar después.</div>
+        <div class="form-hint">Solo minúsculas, números y guiones.</div>
       </div>
-      <div class="form-group">
-        <label class="form-label">Título</label>
-        <input id="partido-titulo" class="form-control" placeholder="Recreativo de Huelva vs Real Jaén">
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label class="form-label">Fecha</label>
-          <input id="partido-fecha" class="form-control" placeholder="21/03/2026">
-        </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Descripción</label>
-        <textarea id="partido-desc" class="form-control" placeholder="Descripción breve del partido…"></textarea>
-      </div>
+      <div class="form-group"><label class="form-label">Título</label><input id="partido-titulo" class="form-control" placeholder="Recreativo de Huelva vs Real Jaén"></div>
+      <div class="form-group"><label class="form-label">Fecha</label><input id="partido-fecha" class="form-control" placeholder="21/03/2026"></div>
+      <div class="form-group"><label class="form-label">Descripción</label><textarea id="partido-desc" class="form-control" placeholder="Descripción breve…"></textarea></div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="cerrarModal('modal-partido')">Cancelar</button>
@@ -293,7 +217,7 @@
   </div>
 </div>
 
-<!-- ── MODAL FOTOS ───────────────────────────── -->
+<!-- MODAL FOTOS -->
 <div class="modal-overlay" id="modal-fotos">
   <div class="modal">
     <div class="modal-header">
@@ -318,13 +242,11 @@
       </div>
       <div id="fotos-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:.6rem"></div>
     </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="cerrarModal('modal-fotos')">Cerrar</button>
-    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="cerrarModal('modal-fotos')">Cerrar</button></div>
   </div>
 </div>
 
-<!-- ── MODAL ARTÍCULO ────────────────────────── -->
+<!-- MODAL ARTÍCULO -->
 <div class="modal-overlay" id="modal-articulo">
   <div class="modal" style="max-width:640px">
     <div class="modal-header">
@@ -333,18 +255,12 @@
     </div>
     <div class="modal-body">
       <input type="hidden" id="articulo-edit-id">
-      <div class="form-group">
-        <label class="form-label">Título</label>
-        <input id="articulo-titulo" class="form-control" placeholder="Título del artículo">
-      </div>
-      <div class="form-group">
-        <label class="form-label">Imagen destacada (opcional)</label>
-        <input type="file" id="articulo-imagen" class="form-control" accept="image/*">
-      </div>
+      <div class="form-group"><label class="form-label">Título</label><input id="articulo-titulo" class="form-control" placeholder="Título del artículo"></div>
+      <div class="form-group"><label class="form-label">Imagen destacada (opcional)</label><input type="file" id="articulo-imagen" class="form-control" accept="image/*"></div>
       <div class="form-group">
         <label class="form-label">Contenido</label>
-        <textarea id="articulo-contenido" class="form-control" style="min-height:220px" placeholder="Escribe el contenido aquí. Puedes usar HTML básico: &lt;h2&gt;, &lt;p&gt;, &lt;strong&gt;, &lt;em&gt;, &lt;ul&gt;, &lt;li&gt;…"></textarea>
-        <div class="form-hint">Separa párrafos con líneas en blanco. HTML básico permitido.</div>
+        <textarea id="articulo-contenido" class="form-control" style="min-height:220px" placeholder="Escribe el contenido. HTML básico permitido: &lt;h2&gt;, &lt;p&gt;, &lt;strong&gt;, &lt;ul&gt;…"></textarea>
+        <div class="form-hint">Separa párrafos con líneas en blanco.</div>
       </div>
       <div class="form-group">
         <label class="form-label">Estado</label>
@@ -361,7 +277,7 @@
   </div>
 </div>
 
-<!-- ── MODAL USUARIO ─────────────────────────── -->
+<!-- MODAL USUARIO -->
 <div class="modal-overlay" id="modal-usuario">
   <div class="modal" style="max-width:420px">
     <div class="modal-header">
@@ -376,14 +292,14 @@
       </div>
       <div class="form-group">
         <label class="form-label">Contraseña</label>
-        <input id="usuario-password" class="form-control" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
-        <div class="form-hint" id="usuario-pass-hint">Dejar vacío para no cambiar (solo al editar)</div>
+        <input id="usuario-password" class="form-control" type="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password">
+        <div class="form-hint" id="usuario-pass-hint">Mínimo 8 caracteres.</div>
       </div>
       <div class="form-group">
         <label class="form-label">Rol</label>
         <select id="usuario-role" class="form-control">
-          <option value="redactor">Redactor — puede crear y editar contenido</option>
-          <option value="admin">Administrador — acceso completo</option>
+          <option value="redactor">Redactor</option>
+          <option value="admin">Administrador</option>
         </select>
       </div>
     </div>
@@ -394,33 +310,22 @@
   </div>
 </div>
 
-<!-- ── TOAST ──────────────────────────────────── -->
 <div id="toast"></div>
 
 <script>
-// ═══════════════════════════════════════════════════════════
-// ESTADO GLOBAL
-// ═══════════════════════════════════════════════════════════
 var currentSection = 'partidos';
 var currentUser = null;
+// [FIX] Mapa de usuarios guardado por ID para editarUsuario sin pasar JSON por atributos HTML
+var _usuariosMap = {};
+var _articulosMap = {};
 
-// ═══════════════════════════════════════════════════════════
-// INIT
-// ═══════════════════════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', function() {
-  // Nav items
   document.querySelectorAll('.nav-item[data-section]').forEach(function(el) {
-    el.addEventListener('click', function() {
-      navegarA(this.dataset.section);
-    });
+    el.addEventListener('click', function() { navegarA(this.dataset.section); });
   });
-  // Cerrar modales con overlay
   document.querySelectorAll('.modal-overlay').forEach(function(el) {
-    el.addEventListener('click', function(e) {
-      if (e.target === this) cerrarModal(this.id);
-    });
+    el.addEventListener('click', function(e) { if (e.target === this) cerrarModal(this.id); });
   });
-
   checkAuth();
 });
 
@@ -433,29 +338,15 @@ function checkAuth() {
       document.getElementById('user-name').textContent = data.username;
       document.getElementById('user-role-label').textContent = data.role === 'admin' ? 'Administrador' : 'Redactor';
       document.getElementById('user-avatar').textContent = data.username.charAt(0).toUpperCase();
-
-      // Mostrar sección usuarios solo para admin
       if (data.role === 'admin') {
-        document.querySelectorAll('.admin-only').forEach(function(el) {
-          el.style.display = 'flex';
-        });
+        document.querySelectorAll('.admin-only').forEach(function(el) { el.style.display = 'flex'; });
       }
-
       cargarPartidos();
       cargarConfig();
-      document.getElementById('topbar-title').textContent = 'Partidos';
     });
 }
 
-// ═══════════════════════════════════════════════════════════
-// NAVEGACIÓN
-// ═══════════════════════════════════════════════════════════
-var sectionTitles = {
-  partidos: 'Partidos',
-  articulos: 'Artículos',
-  config: 'Stats & YouTube',
-  usuarios: 'Usuarios'
-};
+var sectionTitles = { partidos:'Partidos', articulos:'Artículos', config:'Stats & YouTube', usuarios:'Usuarios' };
 
 function navegarA(sec) {
   currentSection = sec;
@@ -463,23 +354,17 @@ function navegarA(sec) {
   document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
   var secEl = document.getElementById('section-' + sec);
   if (secEl) secEl.classList.add('active');
-  document.querySelector('[data-section="' + sec + '"]').classList.add('active');
+  var navEl = document.querySelector('[data-section="' + sec + '"]');
+  if (navEl) navEl.classList.add('active');
   document.getElementById('topbar-title').textContent = sectionTitles[sec] || sec;
-
   if (sec === 'articulos') cargarArticulos();
   if (sec === 'config') cargarConfig();
   if (sec === 'usuarios') cargarUsuarios();
 }
 
-// ═══════════════════════════════════════════════════════════
-// MODALES
-// ═══════════════════════════════════════════════════════════
 function abrirModal(id) { document.getElementById(id).classList.add('open'); }
 function cerrarModal(id) { document.getElementById(id).classList.remove('open'); }
 
-// ═══════════════════════════════════════════════════════════
-// TOAST
-// ═══════════════════════════════════════════════════════════
 var toastTimer;
 function toast(msg, err) {
   var el = document.getElementById('toast');
@@ -490,41 +375,29 @@ function toast(msg, err) {
   toastTimer = setTimeout(function() { el.style.display = 'none'; }, 3000);
 }
 
-// ═══════════════════════════════════════════════════════════
-// LOGOUT
-// ═══════════════════════════════════════════════════════════
 function logout() {
-  fetch('/api/auth/logout', { method: 'POST' })
-    .then(function() { location.href = '/admin/login'; });
+  fetch('/api/auth/logout', { method: 'POST' }).then(function() { location.href = '/admin/login'; });
 }
 
-// ═══════════════════════════════════════════════════════════
-// PARTIDOS
-// ═══════════════════════════════════════════════════════════
+// ── PARTIDOS ──
 function cargarPartidos() {
-  fetch('/api/partidos')
-    .then(function(r) { return r.json(); })
-    .then(function(data) { renderPartidos(data); });
+  fetch('/api/partidos').then(function(r) { return r.json(); }).then(renderPartidos);
 }
 
 function renderPartidos(partidos) {
   var tbody = document.getElementById('tbody-partidos');
-  if (!partidos.length) {
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No hay partidos todavía</td></tr>';
-    return;
-  }
+  if (!partidos.length) { tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No hay partidos todavía</td></tr>'; return; }
   tbody.innerHTML = partidos.map(function(p) {
     return '<tr>' +
-      '<td><strong>' + p.titulo + '</strong><br><span style="color:#ffffff33;font-size:.75rem">' + p.id + '</span></td>' +
+      '<td><strong>' + escHtml(p.titulo) + '</strong><br><span style="color:#ffffff33;font-size:.75rem">' + p.id + '</span></td>' +
       '<td>' + (p.fecha || '<span style="color:#ffffff22">—</span>') + '</td>' +
       '<td><span class="badge badge-info">' + (p.num_fotos || 0) + ' fotos</span></td>' +
       '<td>' + (p.portada ? '<span class="badge badge-ok">✓ Sí</span>' : '<span class="badge badge-muted">No</span>') + '</td>' +
       '<td><div class="td-actions">' +
         '<button class="btn btn-ghost btn-sm" onclick="abrirModalFotos(\'' + p.id + '\',\'' + escHtml(p.titulo) + '\')">📸 Fotos</button>' +
-        '<button class="btn btn-ghost btn-sm" onclick="editarPartido(\'' + p.id + '\',\'' + escHtml(p.titulo) + '\',\'' + (p.fecha||'') + '\',\'' + escHtml(p.descripcion||'') + '\')">Editar</button>' +
+        '<button class="btn btn-ghost btn-sm" onclick="editarPartido(\'' + p.id + '\',\'' + escHtml(p.titulo) + '\',\'' + escHtml(p.fecha||'') + '\',\'' + escHtml(p.descripcion||'') + '\')">Editar</button>' +
         '<button class="btn btn-danger btn-sm" onclick="eliminarPartido(\'' + p.id + '\')">Eliminar</button>' +
-      '</div></td>' +
-    '</tr>';
+      '</div></td></tr>';
   }).join('');
 }
 
@@ -556,47 +429,27 @@ function guardarPartido() {
   var titulo = document.getElementById('partido-titulo').value.trim();
   var fecha  = document.getElementById('partido-fecha').value.trim();
   var desc   = document.getElementById('partido-desc').value.trim();
-
   if (!titulo) { toast('El título es obligatorio', true); return; }
-
-  var url, method, body;
-  if (editId) {
-    url    = '/api/partidos/' + editId;
-    method = 'PUT';
-    body   = { titulo, fecha, descripcion: desc };
-  } else {
-    if (!id) { toast('El ID es obligatorio', true); return; }
-    url    = '/api/partidos';
-    method = 'POST';
-    body   = { id, titulo, fecha, descripcion: desc };
-  }
-
+  var url = editId ? '/api/partidos/' + editId : '/api/partidos';
+  var method = editId ? 'PUT' : 'POST';
+  var body = editId ? { titulo, fecha, descripcion: desc } : { id, titulo, fecha, descripcion: desc };
+  if (!editId && !id) { toast('El ID es obligatorio', true); return; }
   fetch(url, { method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) })
     .then(function(r) { return r.json(); })
     .then(function(data) {
-      if (data.ok) {
-        cerrarModal('modal-partido');
-        toast(editId ? 'Partido actualizado' : 'Partido creado');
-        cargarPartidos();
-      } else {
-        toast(data.error || 'Error', true);
-      }
-    });
-}
-
-function eliminarPartido(id) {
-  if (!confirm('¿Eliminar el partido "' + id + '" y todas sus fotos? Esta acción no se puede deshacer.')) return;
-  fetch('/api/partidos/' + id, { method: 'DELETE' })
-    .then(function(r) { return r.json(); })
-    .then(function(data) {
-      if (data.ok) { toast('Partido eliminado'); cargarPartidos(); }
+      if (data.ok) { cerrarModal('modal-partido'); toast(editId ? 'Partido actualizado' : 'Partido creado'); cargarPartidos(); }
       else toast(data.error || 'Error', true);
     });
 }
 
-// ═══════════════════════════════════════════════════════════
-// FOTOS
-// ═══════════════════════════════════════════════════════════
+function eliminarPartido(id) {
+  if (!confirm('¿Eliminar el partido y todas sus fotos? No se puede deshacer.')) return;
+  fetch('/api/partidos/' + id, { method: 'DELETE' }).then(function(r) { return r.json(); }).then(function(data) {
+    if (data.ok) { toast('Partido eliminado'); cargarPartidos(); } else toast(data.error || 'Error', true);
+  });
+}
+
+// ── FOTOS ──
 function abrirModalFotos(partidoId, titulo) {
   document.getElementById('fotos-partido-id').value = partidoId;
   document.getElementById('modal-fotos-title').textContent = 'Fotos · ' + titulo;
@@ -606,104 +459,69 @@ function abrirModalFotos(partidoId, titulo) {
 }
 
 function cargarFotosList(partidoId) {
-  fetch('/api/partidos/' + partidoId)
-    .then(function(r) { return r.json(); })
-    .then(function(data) { renderFotosList(data.fotos, partidoId, data.portada); });
+  fetch('/api/partidos/' + partidoId).then(function(r) { return r.json(); }).then(function(data) { renderFotosList(data.fotos, partidoId, data.portada); });
 }
 
 function renderFotosList(fotos, partidoId, portada) {
   var list = document.getElementById('fotos-list');
-  if (!fotos.length) {
-    list.innerHTML = '<div style="color:#ffffff22;font-size:.8rem;grid-column:1/-1;text-align:center;padding:1rem">No hay fotos todavía</div>';
-    return;
-  }
+  if (!fotos.length) { list.innerHTML = '<div style="color:#ffffff22;font-size:.8rem;grid-column:1/-1;text-align:center;padding:1rem">No hay fotos todavía</div>'; return; }
   list.innerHTML = fotos.map(function(f) {
     var esPortada = f.filename === portada;
     return '<div style="position:relative;border-radius:4px;overflow:hidden;border:' + (esPortada?'2px solid var(--dorado)':'1px solid #FEDA8C11') + '">' +
       '<img src="/uploads/galeria/' + partidoId + '/' + f.filename + '" style="width:100%;height:80px;object-fit:cover;display:block">' +
-      (esPortada?'<span style="position:absolute;top:3px;left:3px;background:var(--dorado);color:var(--azul);font-size:.55rem;font-weight:700;padding:.1rem .3rem;border-radius:2px;letter-spacing:1px">PORTADA</span>':'') +
+      (esPortada?'<span style="position:absolute;top:3px;left:3px;background:var(--dorado);color:var(--azul);font-size:.55rem;font-weight:700;padding:.1rem .3rem;border-radius:2px">PORTADA</span>':'') +
       '<div style="display:flex;gap:.2rem;padding:.3rem;background:#020215">' +
-        (!esPortada?'<button onclick="marcarPortada('+f.id+',\''+partidoId+'\')" title="Hacer portada" style="flex:1;background:#FEDA8C22;border:none;color:var(--dorado);font-size:.65rem;cursor:pointer;border-radius:2px;padding:.2rem">⭐</button>':'') +
-        '<button onclick="eliminarFoto('+f.id+',\''+partidoId+'\')" title="Eliminar" style="flex:1;background:#f8717122;border:none;color:#f87171;font-size:.65rem;cursor:pointer;border-radius:2px;padding:.2rem">✕</button>' +
+        (!esPortada?'<button onclick="marcarPortada('+f.id+',\''+partidoId+'\')" style="flex:1;background:#FEDA8C22;border:none;color:var(--dorado);font-size:.65rem;cursor:pointer;border-radius:2px;padding:.2rem">⭐</button>':'') +
+        '<button onclick="eliminarFoto('+f.id+',\''+partidoId+'\')" style="flex:1;background:#f8717122;border:none;color:#f87171;font-size:.65rem;cursor:pointer;border-radius:2px;padding:.2rem">✕</button>' +
       '</div></div>';
   }).join('');
 }
 
-function handleDrop(e) {
-  e.preventDefault();
-  e.currentTarget.style.borderColor = '#FEDA8C33';
-  subirFotos(e.dataTransfer.files);
-}
+function handleDrop(e) { e.preventDefault(); e.currentTarget.style.borderColor='#FEDA8C33'; subirFotos(e.dataTransfer.files); }
 
 function subirFotos(files) {
   if (!files.length) return;
   var partidoId = document.getElementById('fotos-partido-id').value;
   var fd = new FormData();
   Array.from(files).forEach(function(f) { fd.append('fotos', f); });
-
   document.getElementById('upload-progress').style.display = 'block';
   document.getElementById('upload-text').textContent = 'Subiendo ' + files.length + ' foto(s)…';
   document.getElementById('upload-bar').style.width = '30%';
-
   fetch('/api/partidos/' + partidoId + '/fotos', { method: 'POST', body: fd })
     .then(function(r) { return r.json(); })
     .then(function(data) {
       document.getElementById('upload-bar').style.width = '100%';
       setTimeout(function() { document.getElementById('upload-progress').style.display = 'none'; }, 600);
-      if (data.ok) {
-        toast('✓ ' + data.count + ' foto(s) subida(s)');
-        cargarFotosList(partidoId);
-        cargarPartidos();
-      } else {
-        toast(data.error || 'Error al subir', true);
-      }
-    })
-    .catch(function() { toast('Error de red', true); document.getElementById('upload-progress').style.display = 'none'; });
+      if (data.ok) { toast('✓ ' + data.count + ' foto(s) subida(s)'); cargarFotosList(partidoId); cargarPartidos(); }
+      else toast(data.error || 'Error al subir', true);
+    }).catch(function() { toast('Error de red', true); document.getElementById('upload-progress').style.display = 'none'; });
 }
 
 function marcarPortada(fotoId, partidoId) {
-  fetch('/api/fotos/' + fotoId + '/portada', { method: 'PUT' })
-    .then(function(r) { return r.json(); })
-    .then(function(data) {
-      if (data.ok) { toast('Portada actualizada'); cargarFotosList(partidoId); cargarPartidos(); }
-      else toast(data.error || 'Error', true);
-    });
+  fetch('/api/fotos/' + fotoId + '/portada', { method: 'PUT' }).then(function(r) { return r.json(); }).then(function(data) {
+    if (data.ok) { toast('Portada actualizada'); cargarFotosList(partidoId); cargarPartidos(); } else toast(data.error || 'Error', true);
+  });
 }
 
 function eliminarFoto(fotoId, partidoId) {
   if (!confirm('¿Eliminar esta foto?')) return;
-  fetch('/api/fotos/' + fotoId, { method: 'DELETE' })
-    .then(function(r) { return r.json(); })
-    .then(function(data) {
-      if (data.ok) { toast('Foto eliminada'); cargarFotosList(partidoId); cargarPartidos(); }
-      else toast(data.error || 'Error', true);
-    });
+  fetch('/api/fotos/' + fotoId, { method: 'DELETE' }).then(function(r) { return r.json(); }).then(function(data) {
+    if (data.ok) { toast('Foto eliminada'); cargarFotosList(partidoId); cargarPartidos(); } else toast(data.error || 'Error', true);
+  });
 }
 
-// ═══════════════════════════════════════════════════════════
-// ARTÍCULOS
-// ═══════════════════════════════════════════════════════════
-var _articulosMap = {};
-
+// ── ARTÍCULOS ──
 function cargarArticulos() {
-  fetch('/api/admin/articulos')
-    .then(function(r) { return r.json(); })
-    .then(function(data) { renderArticulos(data); });
+  fetch('/api/admin/articulos').then(function(r) { return r.json(); }).then(renderArticulos);
 }
 
 function renderArticulos(articulos) {
   _articulosMap = {};
-  articulos.forEach(function(a){ _articulosMap[a.id] = a; });
-
+  articulos.forEach(function(a) { _articulosMap[a.id] = a; });
   var tbody = document.getElementById('tbody-articulos');
-  if (!articulos.length) {
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="4">No hay artículos todavía</td></tr>';
-    return;
-  }
+  if (!articulos.length) { tbody.innerHTML = '<tr class="empty-row"><td colspan="4">No hay artículos todavía</td></tr>'; return; }
   tbody.innerHTML = articulos.map(function(a) {
-    var estado = a.publicado
-      ? '<span class="badge badge-ok">Publicado</span>'
-      : '<span class="badge badge-warn">Borrador</span>';
+    var estado = a.publicado ? '<span class="badge badge-ok">Publicado</span>' : '<span class="badge badge-warn">Borrador</span>';
     return '<tr>' +
       '<td><strong>' + escHtml(a.titulo) + '</strong></td>' +
       '<td>' + estado + '</td>' +
@@ -712,8 +530,7 @@ function renderArticulos(articulos) {
         (a.publicado ? '<a href="/articulos/' + a.slug + '" target="_blank" class="btn btn-ghost btn-sm">Ver</a>' : '') +
         '<button class="btn btn-ghost btn-sm" onclick="editarArticulo(' + a.id + ')">Editar</button>' +
         '<button class="btn btn-danger btn-sm" onclick="eliminarArticulo(' + a.id + ')">Eliminar</button>' +
-      '</div></td>' +
-    '</tr>';
+      '</div></td></tr>';
   }).join('');
 }
 
@@ -728,7 +545,7 @@ function abrirModalArticulo() {
 }
 
 function editarArticulo(id) {
-  var a = _articulosMap[id]; if(!a) return;
+  var a = _articulosMap[id]; if (!a) return;
   document.getElementById('modal-articulo-title').textContent = 'Editar artículo';
   document.getElementById('articulo-edit-id').value = a.id;
   document.getElementById('articulo-titulo').value = a.titulo;
@@ -739,104 +556,72 @@ function editarArticulo(id) {
 }
 
 function guardarArticulo() {
-  var editId   = document.getElementById('articulo-edit-id').value;
-  var titulo   = document.getElementById('articulo-titulo').value.trim();
-  var contenido= document.getElementById('articulo-contenido').value;
-  var publicado= document.getElementById('articulo-publicado').value;
-  var imgFile  = document.getElementById('articulo-imagen').files[0];
-
+  var editId    = document.getElementById('articulo-edit-id').value;
+  var titulo    = document.getElementById('articulo-titulo').value.trim();
+  var contenido = document.getElementById('articulo-contenido').value;
+  var publicado = document.getElementById('articulo-publicado').value;
+  var imgFile   = document.getElementById('articulo-imagen').files[0];
   if (!titulo) { toast('El título es obligatorio', true); return; }
-
   var fd = new FormData();
   fd.append('titulo', titulo);
   fd.append('contenido', contenido);
   fd.append('publicado', publicado);
   if (imgFile) fd.append('imagen', imgFile);
-
-  var url    = editId ? '/api/articulos/' + editId : '/api/articulos';
+  var url = editId ? '/api/articulos/' + editId : '/api/articulos';
   var method = editId ? 'PUT' : 'POST';
-
-  fetch(url, { method, body: fd })
-    .then(function(r) { return r.json(); })
-    .then(function(data) {
-      if (data.ok) {
-        cerrarModal('modal-articulo');
-        toast(editId ? 'Artículo actualizado' : 'Artículo creado');
-        cargarArticulos();
-      } else {
-        toast(data.error || 'Error', true);
-      }
-    });
+  fetch(url, { method, body: fd }).then(function(r) { return r.json(); }).then(function(data) {
+    if (data.ok) { cerrarModal('modal-articulo'); toast(editId ? 'Artículo actualizado' : 'Artículo creado'); cargarArticulos(); }
+    else toast(data.error || 'Error', true);
+  });
 }
 
 function eliminarArticulo(id) {
-  if (!confirm('¿Eliminar este artículo? Esta acción no se puede deshacer.')) return;
-  fetch('/api/articulos/' + id, { method: 'DELETE' })
-    .then(function(r) { return r.json(); })
-    .then(function(data) {
-      if (data.ok) { toast('Artículo eliminado'); cargarArticulos(); }
-      else toast(data.error || 'Error', true);
-    });
+  if (!confirm('¿Eliminar este artículo? No se puede deshacer.')) return;
+  fetch('/api/articulos/' + id, { method: 'DELETE' }).then(function(r) { return r.json(); }).then(function(data) {
+    if (data.ok) { toast('Artículo eliminado'); cargarArticulos(); } else toast(data.error || 'Error', true);
+  });
 }
 
-// ═══════════════════════════════════════════════════════════
-// CONFIG
-// ═══════════════════════════════════════════════════════════
+// ── CONFIG ──
 function cargarConfig() {
-  fetch('/api/config')
-    .then(function(r) { return r.json(); })
-    .then(function(cfg) {
-      Object.keys(cfg).forEach(function(k) {
-        var el = document.getElementById('cfg-' + k);
-        if (el) el.value = cfg[k];
-      });
-    });
+  fetch('/api/config').then(function(r) { return r.json(); }).then(function(cfg) {
+    Object.keys(cfg).forEach(function(k) { var el = document.getElementById('cfg-' + k); if (el) el.value = cfg[k]; });
+  });
 }
 
 function guardarConfig() {
   var keys = ['stat_videos','stat_clubes','stat_reproducciones','stat_porcentaje','youtube_channel_id','youtube_handle'];
   var body = {};
-  keys.forEach(function(k) {
-    var el = document.getElementById('cfg-' + k);
-    if (el) body[k] = el.value;
-  });
+  keys.forEach(function(k) { var el = document.getElementById('cfg-' + k); if (el) body[k] = el.value; });
   fetch('/api/config', { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) })
     .then(function(r) { return r.json(); })
-    .then(function(data) {
-      if (data.ok) toast('Configuración guardada');
-      else toast(data.error || 'Error', true);
-    });
+    .then(function(data) { if (data.ok) toast('Configuración guardada'); else toast(data.error || 'Error', true); });
 }
 
-// ═══════════════════════════════════════════════════════════
-// USUARIOS
-// ═══════════════════════════════════════════════════════════
+// ── USUARIOS ──
 function cargarUsuarios() {
-  fetch('/api/admin/usuarios')
-    .then(function(r) { return r.json(); })
-    .then(function(data) { renderUsuarios(data); });
+  fetch('/api/admin/usuarios').then(function(r) { return r.json(); }).then(renderUsuarios);
 }
 
 function renderUsuarios(usuarios) {
+  // [FIX] Guardamos en mapa para evitar pasar JSON por atributos HTML (causa bugs con comillas)
+  _usuariosMap = {};
+  usuarios.forEach(function(u) { _usuariosMap[u.id] = u; });
+
   var tbody = document.getElementById('tbody-usuarios');
-  if (!usuarios.length) {
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="4">No hay usuarios</td></tr>';
-    return;
-  }
+  if (!usuarios.length) { tbody.innerHTML = '<tr class="empty-row"><td colspan="4">No hay usuarios</td></tr>'; return; }
   tbody.innerHTML = usuarios.map(function(u) {
-    var rolBadge = u.role === 'admin'
-      ? '<span class="badge badge-info">Admin</span>'
-      : '<span class="badge badge-muted">Redactor</span>';
+    var rolBadge = u.role === 'admin' ? '<span class="badge badge-info">Admin</span>' : '<span class="badge badge-muted">Redactor</span>';
     var esAdmin  = u.username === 'admin';
     return '<tr>' +
-      '<td class="user-row-name">' + u.username + (esAdmin?' <span style="color:#ffffff22;font-size:.7rem">(principal)</span>':'') + '</td>' +
+      '<td><strong>' + escHtml(u.username) + '</strong>' + (esAdmin?' <span style="color:#ffffff22;font-size:.7rem">(principal)</span>':'') + '</td>' +
       '<td>' + rolBadge + '</td>' +
       '<td style="color:#ffffff44;font-size:.8rem">' + fmtFecha(u.created_at) + '</td>' +
       '<td><div class="td-actions">' +
-        '<button class="btn btn-ghost btn-sm" onclick="editarUsuario(' + JSON.stringify(u) + ')">Editar</button>' +
-        (!esAdmin ? '<button class="btn btn-danger btn-sm" onclick="eliminarUsuario(' + u.id + ',\'' + u.username + '\')">Eliminar</button>' : '') +
-      '</div></td>' +
-    '</tr>';
+        // [FIX] Solo pasamos el ID numérico, no el objeto JSON completo
+        '<button class="btn btn-ghost btn-sm" onclick="editarUsuario(' + u.id + ')">Editar</button>' +
+        (!esAdmin ? '<button class="btn btn-danger btn-sm" onclick="eliminarUsuario(' + u.id + ',\'' + escHtml(u.username) + '\')">Eliminar</button>' : '') +
+      '</div></td></tr>';
   }).join('');
 }
 
@@ -847,11 +632,14 @@ function abrirModalUsuario() {
   document.getElementById('usuario-username').disabled = false;
   document.getElementById('usuario-password').value = '';
   document.getElementById('usuario-role').value = 'redactor';
-  document.getElementById('usuario-pass-hint').textContent = 'Mínimo 6 caracteres.';
+  document.getElementById('usuario-pass-hint').textContent = 'Mínimo 8 caracteres.';
   abrirModal('modal-usuario');
 }
 
-function editarUsuario(u) {
+function editarUsuario(id) {
+  // [FIX] Obtenemos el usuario del mapa en lugar de parsear JSON de atributos HTML
+  var u = _usuariosMap[id];
+  if (!u) { toast('Usuario no encontrado', true); return; }
   document.getElementById('modal-usuario-title').textContent = 'Editar usuario: ' + u.username;
   document.getElementById('usuario-edit-id').value = u.id;
   document.getElementById('usuario-username').value = u.username;
@@ -867,50 +655,32 @@ function guardarUsuario() {
   var username = document.getElementById('usuario-username').value.trim();
   var password = document.getElementById('usuario-password').value;
   var role     = document.getElementById('usuario-role').value;
-
   if (!editId && !username) { toast('El nombre de usuario es obligatorio', true); return; }
-  if (!editId && password.length < 6) { toast('La contraseña debe tener al menos 6 caracteres', true); return; }
-  if (editId && password && password.length < 6) { toast('La contraseña debe tener al menos 6 caracteres', true); return; }
-
+  if (!editId && password.length < 8) { toast('La contraseña debe tener al menos 8 caracteres', true); return; }
+  if (editId && password && password.length < 8) { toast('La contraseña debe tener al menos 8 caracteres', true); return; }
   var url    = editId ? '/api/admin/usuarios/' + editId : '/api/admin/usuarios';
   var method = editId ? 'PUT' : 'POST';
   var body   = { role };
   if (!editId) body.username = username;
   if (password) body.password = password;
-
   fetch(url, { method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) })
     .then(function(r) { return r.json(); })
     .then(function(data) {
-      if (data.ok) {
-        cerrarModal('modal-usuario');
-        toast(editId ? 'Usuario actualizado' : 'Usuario creado');
-        cargarUsuarios();
-      } else {
-        toast(data.error || 'Error', true);
-      }
+      if (data.ok) { cerrarModal('modal-usuario'); toast(editId ? 'Usuario actualizado' : 'Usuario creado'); cargarUsuarios(); }
+      else toast(data.error || 'Error', true);
     });
 }
 
 function eliminarUsuario(id, username) {
   if (!confirm('¿Eliminar el usuario "' + username + '"? No se puede deshacer.')) return;
-  fetch('/api/admin/usuarios/' + id, { method: 'DELETE' })
-    .then(function(r) { return r.json(); })
-    .then(function(data) {
-      if (data.ok) { toast('Usuario eliminado'); cargarUsuarios(); }
-      else toast(data.error || 'Error', true);
-    });
+  fetch('/api/admin/usuarios/' + id, { method: 'DELETE' }).then(function(r) { return r.json(); }).then(function(data) {
+    if (data.ok) { toast('Usuario eliminado'); cargarUsuarios(); } else toast(data.error || 'Error', true);
+  });
 }
 
-// ═══════════════════════════════════════════════════════════
-// UTILS
-// ═══════════════════════════════════════════════════════════
-function fmtFecha(str) {
-  if (!str) return '—';
-  return new Date(str).toLocaleDateString('es-ES', { day:'numeric', month:'short', year:'numeric' });
-}
-function escHtml(s) {
-  return String(s||'').replace(/'/g,"&#39;").replace(/"/g,'&quot;');
-}
+// ── UTILS ──
+function fmtFecha(str) { if (!str) return '—'; return new Date(str).toLocaleDateString('es-ES', { day:'numeric', month:'short', year:'numeric' }); }
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,'&#39;').replace(/"/g,'&quot;'); }
 </script>
 </body>
 </html>
