@@ -38,11 +38,12 @@ async function initDB() {
       );
 
       CREATE TABLE IF NOT EXISTS fotos (
-        id         SERIAL PRIMARY KEY,
-        partido_id TEXT NOT NULL REFERENCES partidos(id) ON DELETE CASCADE,
-        filename   TEXT NOT NULL,
-        orden      INTEGER DEFAULT 0,
-        created_at TIMESTAMPTZ DEFAULT NOW()
+        id            SERIAL PRIMARY KEY,
+        partido_id    TEXT NOT NULL REFERENCES partidos(id) ON DELETE CASCADE,
+        filename      TEXT NOT NULL,
+        cloudinary_id TEXT,
+        orden         INTEGER DEFAULT 0,
+        created_at    TIMESTAMPTZ DEFAULT NOW()
       );
 
       CREATE TABLE IF NOT EXISTS articulos (
@@ -66,6 +67,11 @@ async function initDB() {
         intentos        INT NOT NULL DEFAULT 0,
         bloqueado_hasta TIMESTAMPTZ
       );
+    `);
+
+    // Migración: añadir cloudinary_id si la tabla fotos ya existía sin esa columna
+    await client.query(`
+      ALTER TABLE fotos ADD COLUMN IF NOT EXISTS cloudinary_id TEXT;
     `);
 
     // ─── Config por defecto ───────────────────────────────────────────────────
