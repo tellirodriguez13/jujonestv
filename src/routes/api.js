@@ -1,21 +1,24 @@
 const express = require('express');
 const multer = require('multer');
 const path = require('path');
-const fs = require('fs');
 const bcrypt = require('bcryptjs');
 const cloudinary = require('cloudinary').v2;
 const { pool } = require('../db');
-const { requireAuth, requireAdmin, validateString, validateSlug, validatePublicado, validateFecha, validateConfig } = require('../middleware');
+const {
+  requireAuth, requireAdmin,
+  validateString, validateSlug, validatePublicado, validateFecha, validateConfig,
+} = require('../middleware');
 
 const router = express.Router();
 
 // ─── Cloudinary ───────────────────────────────────────────────────────────────
-// Requiere las variables de entorno: CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY,
-// CLOUDINARY_API_SECRET (configúralas en Railway → Variables).
+// Variables de entorno requeridas en Railway:
+//   CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key:    process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET,
+  secure:     true,
 });
 
 // ─── Sanitizador HTML ─────────────────────────────────────────────────────────
@@ -53,31 +56,33 @@ const SANITIZE_OPTS = {
   },
 };
 
-// ─── Validación de MIME por magic bytes ──────────────────────────────────────
-function isMimeAllowed(filePath) {
-  try {
-    const fd  = fs.openSync(filePath, 'r');
-    const buf = Buffer.alloc(12);
-    fs.readSync(fd, buf, 0, 12, 0);
-    fs.closeSync(fd);
-    if (buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF) return true; // JPEG
-    if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4E && buf[3] === 0x47) return true; // PNG
-    if (buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x38) return true; // GIF
-    if (buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46 &&
-        buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50) return true; // WEBP
-    return false;
-  } catch {
-    return false;
-  }
+// ─── Multer: memoria (los archivos se suben a Cloudinary, no al disco) ────────
+const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+const ALLOWED_MIMES      = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+
+const storage = multer.memoryStorage();
+
+function fileFilter(req, file, cb) {
+  const ext  = path.extname(file.originalname).toLowerCase();
+  const mime = file.mimetype;
+  cb(null, ALLOWED_EXTENSIONS.includes(ext) && ALLOWED_MIMES.includes(mime));
 }
 
-function verificarMimeYEliminar(file) {
-  if (!file) return true;
-  if (!isMimeAllowed(file.path)) {
-    try { fs.unlinkSync(file.path); } catch {}
-    return false;
-  }
-  return true;
+const upload         = multer({ storage, limits: { fileSize: 20 * 1024 * 1024 }, fileFilter });
+const uploadArticulo = multer({ storage, limits: { fileSize: 20 * 1024 * 1024 }, fileFilter });
+
+// ─── Helper: subir buffer a Cloudinary ───────────────────────────────────────
+function subirACloudinary(buffer, folder) {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder, resource_type: 'image' },
+      (err, result) => {
+        if (err) return reject(err);
+        resolve(result);
+      }
+    );
+    stream.end(buffer);
+  });
 }
 
 // ─── Helper: error interno seguro ────────────────────────────────────────────
@@ -85,44 +90,6 @@ function serverError(res, context, err) {
   console.error(`[api/${context}]`, err);
   res.status(500).json({ error: 'Error interno del servidor' });
 }
-
-// ─── Helper: subir archivo a Cloudinary y eliminar temporal ──────────────────
-async function subirACloudinary(filePath, folder) {
-  try {
-    const result = await cloudinary.uploader.upload(filePath, {
-      folder,
-      resource_type: 'image',
-    });
-    return result.secure_url;
-  } finally {
-    // Eliminar siempre el temporal del disco, haya subido o no
-    try { fs.unlinkSync(filePath); } catch {}
-  }
-}
-
-// ─── Multer: almacenamiento temporal en disco (antes de subir a Cloudinary) ──
-const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
-const TMP_DIR = path.resolve(__dirname, '../../tmp/uploads');
-
-const storageTmp = multer.diskStorage({
-  destination: (req, file, cb) => {
-    fs.mkdirSync(TMP_DIR, { recursive: true });
-    cb(null, TMP_DIR);
-  },
-  filename: (req, file, cb) => {
-    const ext  = path.extname(file.originalname).toLowerCase();
-    const name = Date.now() + '-' + Math.round(Math.random() * 1e6) + ext;
-    cb(null, name);
-  },
-});
-
-const fileFilter = (req, file, cb) => {
-  const ext = path.extname(file.originalname).toLowerCase();
-  cb(null, ALLOWED_EXTENSIONS.includes(ext));
-};
-
-const upload         = multer({ storage: storageTmp, limits: { fileSize: 20 * 1024 * 1024 }, fileFilter });
-const uploadArticulo = multer({ storage: storageTmp, limits: { fileSize: 20 * 1024 * 1024 }, fileFilter });
 
 // ─── PUBLIC ───────────────────────────────────────────────────────────────────
 
@@ -218,30 +185,26 @@ router.put('/partidos/:id', requireAuth, requireAdmin, async (req, res) => {
 
 router.delete('/partidos/:id', requireAuth, requireAdmin, async (req, res) => {
   try {
+    // Borrar fotos del partido en Cloudinary antes de eliminar de BD
+    const { rows: fotos } = await pool.query('SELECT * FROM fotos WHERE partido_id = $1', [req.params.id]);
+    for (const foto of fotos) {
+      if (foto.cloudinary_id) {
+        try { await cloudinary.uploader.destroy(foto.cloudinary_id); } catch {}
+      }
+    }
     await pool.query('DELETE FROM fotos WHERE partido_id = $1', [req.params.id]);
     await pool.query('DELETE FROM partidos WHERE id = $1', [req.params.id]);
     res.json({ ok: true });
   } catch (e) { serverError(res, 'partidos/delete', e); }
 });
 
+// ─── FOTOS ────────────────────────────────────────────────────────────────────
+
 router.post('/partidos/:id/fotos', requireAuth, requireAdmin, upload.array('fotos', 200), async (req, res) => {
   const partidoId = req.params.id;
 
-  const archivosValidos   = [];
-  const archivosRechazados = [];
-  for (const file of (req.files || [])) {
-    if (verificarMimeYEliminar(file)) {
-      archivosValidos.push(file);
-    } else {
-      archivosRechazados.push(file.originalname);
-    }
-  }
-
-  if (archivosRechazados.length > 0) {
-    console.warn('[api/fotos] Archivos rechazados por MIME inválido:', archivosRechazados);
-  }
-  if (archivosValidos.length === 0) {
-    return res.status(400).json({ error: 'No se subió ningún archivo de imagen válido' });
+  if (!req.files || req.files.length === 0) {
+    return res.status(400).json({ error: 'No se subió ningún archivo válido' });
   }
 
   try {
@@ -249,18 +212,33 @@ router.post('/partidos/:id/fotos', requireAuth, requireAdmin, upload.array('foto
     if (!rows[0]) return res.status(404).json({ error: 'Partido no encontrado' });
     const partido = rows[0];
 
-    const inserted = [];
-    for (const file of archivosValidos) {
-      // Subir a Cloudinary (carpeta organizada por partido)
-      const url = await subirACloudinary(file.path, `jujonestv/galeria/${partidoId}`);
-      await pool.query('INSERT INTO fotos (partido_id, filename) VALUES ($1, $2)', [partidoId, url]);
-      inserted.push(url);
-      if (!partido.portada) {
-        await pool.query('UPDATE partidos SET portada = $1 WHERE id = $2', [url, partidoId]);
-        partido.portada = url;
+    const inserted  = [];
+    const rechazados = [];
+
+    for (const file of req.files) {
+      try {
+        const result = await subirACloudinary(file.buffer, `jujonestv/galeria/${partidoId}`);
+        // Guardamos la URL y el public_id para poder borrar de Cloudinary después
+        await pool.query(
+          'INSERT INTO fotos (partido_id, filename, cloudinary_id) VALUES ($1, $2, $3)',
+          [partidoId, result.secure_url, result.public_id]
+        );
+        inserted.push(result.secure_url);
+        if (!partido.portada) {
+          await pool.query('UPDATE partidos SET portada = $1 WHERE id = $2', [result.secure_url, partidoId]);
+          partido.portada = result.secure_url;
+        }
+      } catch (uploadErr) {
+        console.error('[api/fotos] Error subiendo a Cloudinary:', uploadErr);
+        rechazados.push(file.originalname);
       }
     }
-    res.json({ ok: true, count: inserted.length, files: inserted, rechazados: archivosRechazados });
+
+    if (inserted.length === 0) {
+      return res.status(500).json({ error: 'No se pudo subir ningún archivo' });
+    }
+
+    res.json({ ok: true, count: inserted.length, files: inserted, rechazados });
   } catch (e) { serverError(res, 'fotos/upload', e); }
 });
 
@@ -269,15 +247,9 @@ router.delete('/fotos/:id', requireAuth, requireAdmin, async (req, res) => {
     const { rows } = await pool.query('SELECT * FROM fotos WHERE id = $1', [req.params.id]);
     if (!rows[0]) return res.status(404).json({ error: 'Foto no encontrada' });
     const foto = rows[0];
-    // Si el filename es una URL de Cloudinary, eliminarlo también en la nube
-    if (foto.filename && foto.filename.startsWith('http')) {
-      try {
-        // Extraer public_id de la URL de Cloudinary
-        const match = foto.filename.match(/\/jujonestv\/(.+)\.\w+$/);
-        if (match) await cloudinary.uploader.destroy(`jujonestv/${match[1]}`);
-      } catch (err) {
-        console.warn('[api/fotos/delete] No se pudo eliminar de Cloudinary:', err.message);
-      }
+    // Borrar de Cloudinary usando el public_id guardado
+    if (foto.cloudinary_id) {
+      try { await cloudinary.uploader.destroy(foto.cloudinary_id); } catch {}
     }
     await pool.query('DELETE FROM fotos WHERE id = $1', [req.params.id]);
     res.json({ ok: true });
@@ -310,10 +282,6 @@ router.post('/articulos', requireAuth, uploadArticulo.single('imagen'), async (r
   if (!validatePublicado(publicado)) return res.status(400).json({ error: 'El campo publicado debe ser 0 o 1' });
   if (contenido && typeof contenido !== 'string') return res.status(400).json({ error: 'Contenido inválido' });
 
-  if (req.file && !verificarMimeYEliminar(req.file)) {
-    return res.status(400).json({ error: 'El archivo de imagen no es válido' });
-  }
-
   const contenidoSanitizado = contenido ? sanitizeHtml(contenido, SANITIZE_OPTS) : '';
   const slug = titulo
     .toLowerCase()
@@ -325,7 +293,12 @@ router.post('/articulos', requireAuth, uploadArticulo.single('imagen'), async (r
 
   let imagen = null;
   if (req.file) {
-    imagen = await subirACloudinary(req.file.path, 'jujonestv/articulos');
+    try {
+      const result = await subirACloudinary(req.file.buffer, 'jujonestv/articulos');
+      imagen = result.secure_url;
+    } catch (e) {
+      return serverError(res, 'articulos/create/imagen', e);
+    }
   }
 
   try {
@@ -343,10 +316,6 @@ router.put('/articulos/:id', requireAuth, uploadArticulo.single('imagen'), async
   if (!validatePublicado(publicado)) return res.status(400).json({ error: 'El campo publicado debe ser 0 o 1' });
   if (contenido !== undefined && typeof contenido !== 'string') return res.status(400).json({ error: 'Contenido inválido' });
 
-  if (req.file && !verificarMimeYEliminar(req.file)) {
-    return res.status(400).json({ error: 'El archivo de imagen no es válido' });
-  }
-
   const contenidoSanitizado = contenido !== undefined ? sanitizeHtml(contenido, SANITIZE_OPTS) : undefined;
 
   try {
@@ -356,7 +325,12 @@ router.put('/articulos/:id', requireAuth, uploadArticulo.single('imagen'), async
 
     let imagen = articulo.imagen;
     if (req.file) {
-      imagen = await subirACloudinary(req.file.path, 'jujonestv/articulos');
+      try {
+        const result = await subirACloudinary(req.file.buffer, 'jujonestv/articulos');
+        imagen = result.secure_url;
+      } catch (e) {
+        return serverError(res, 'articulos/update/imagen', e);
+      }
     }
 
     await pool.query(

@@ -2,7 +2,6 @@ const express = require('express');
 const session = require('express-session');
 const cors = require('cors');
 const path = require('path');
-const fs = require('fs');
 
 const { initDB } = require('./db');
 const authRouter = require('./routes/auth');
@@ -19,6 +18,9 @@ if (!process.env.SESSION_SECRET) {
   process.exit(1);
 }
 
+// ─── Trust proxy (Railway) ────────────────────────────────────────────────────
+app.set('trust proxy', 1);
+
 // ─── Cabeceras de seguridad ───────────────────────────────────────────────────
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -30,13 +32,13 @@ app.use((req, res, next) => {
     [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com",
-      "style-src 'self' 'unsafe-inline'",
-      // Permitir imágenes desde Cloudinary además de las propias
-      "img-src 'self' data: https: blob: https://res.cloudinary.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
+      // res.cloudinary.com: sirve las imágenes subidas
+      "img-src 'self' data: https://res.cloudinary.com blob:",
       "media-src 'self' https://www.youtube.com",
       "frame-src https://www.youtube.com",
       "connect-src 'self'",
-      "font-src 'self'",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -92,8 +94,6 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.set('trust proxy', 1);
-
 app.use(session({
   secret: process.env.SESSION_SECRET,
   resave: false,
@@ -107,10 +107,8 @@ app.use(session({
 }));
 
 // ─── Static files ─────────────────────────────────────────────────────────────
-// Nota: las imágenes ya no se sirven desde /uploads (están en Cloudinary),
-// pero se mantiene la ruta por compatibilidad con imágenes antiguas que pudieran existir.
+// Nota: ya no se sirven uploads locales — las imágenes viven en Cloudinary
 app.use(express.static(path.join(__dirname, '../public')));
-app.use('/uploads', express.static(path.join(__dirname, '../public/uploads')));
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
 app.use('/api/auth', authRouter);
@@ -123,7 +121,7 @@ app.get('/galeria', (req, res) => res.sendFile(path.join(__dirname, '../public/g
 app.get('/articulos', (req, res) => res.sendFile(path.join(__dirname, '../public/articulos.html')));
 app.get('/articulos/:slug', (req, res) => res.sendFile(path.join(__dirname, '../public/articulos.html')));
 
-// ─── Arranque ────────────────────────────────────────────────────────────────
+// ─── Arranque ─────────────────────────────────────────────────────────────────
 initDB()
   .then(() => {
     app.listen(PORT, () => {

@@ -21,7 +21,6 @@
   .admin-nav{border:1px solid #FEDA8C44;color:var(--dorado)!important;padding:.45rem 1.2rem;border-radius:3px}
   .admin-nav:hover{background:#FEDA8C14!important}
 
-  /* ── MIGAS DE PAN ── */
   .breadcrumb{padding:.8rem 2.5rem;display:flex;align-items:center;gap:.5rem;font-size:.75rem;color:#ffffff44;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid #FEDA8C08}
   .breadcrumb a{color:#ffffff44;text-decoration:none;transition:color .2s}
   .breadcrumb a:hover{color:var(--dorado)}
@@ -103,7 +102,6 @@
   </ul>
 </nav>
 
-<!-- MIGAS DE PAN -->
 <nav class="breadcrumb" id="breadcrumb" aria-label="Navegación">
   <a href="/">Inicio</a>
   <span>›</span>
@@ -150,7 +148,6 @@ var lbIndex = 0;
 
 function actualizarBreadcrumb(partidoTitulo) {
   var bc = document.getElementById('breadcrumb');
-  var current = document.getElementById('breadcrumb-current');
   if (partidoTitulo) {
     bc.innerHTML = '<a href="/">Inicio</a><span>›</span><a href="/galeria">Galería</a><span>›</span><span class="current">' + partidoTitulo + '</span>';
   } else {
@@ -174,17 +171,25 @@ function cargarPartidos() {
         card.className = 'partido-card';
         card.href = '/galeria#' + p.id;
         card.onclick = function(e) { e.preventDefault(); abrirPartido(p.id); };
+
+        // p.portada ahora es una URL completa de Cloudinary
         var imgHtml = p.portada
-          ? '<img class="partido-card-img" src="/uploads/galeria/' + p.id + '/' + p.portada + '" alt="' + p.titulo + '" loading="lazy">'
+          ? '<img class="partido-card-img" src="' + p.portada + '" alt="' + p.titulo + '" loading="lazy">'
           : '<div class="partido-card-img-placeholder">⚽</div>';
-        card.innerHTML = imgHtml + '<div class="partido-card-body">' +
-          '<div class="partido-card-title">' + p.titulo + '</div>' +
-          '<div class="partido-card-meta">' + (p.fecha || '') +
-          '<span class="badge-count">' + (p.num_fotos || 0) + ' fotos</span></div></div>';
+
+        card.innerHTML = imgHtml +
+          '<div class="partido-card-body">' +
+            '<div class="partido-card-title">' + p.titulo + '</div>' +
+            '<div class="partido-card-meta">' + (p.fecha || '') +
+              '<span class="badge-count">' + (p.num_fotos || 0) + ' fotos</span>' +
+            '</div>' +
+          '</div>';
         grid.appendChild(card);
       });
     })
-    .catch(function() { document.getElementById('loading-partidos').innerHTML = 'No se pudo cargar la galería.'; });
+    .catch(function() {
+      document.getElementById('loading-partidos').innerHTML = 'No se pudo cargar la galería.';
+    });
 }
 
 function abrirPartido(id) {
@@ -202,22 +207,29 @@ function abrirPartido(id) {
       document.getElementById('page-title').textContent = data.titulo;
       actualizarBreadcrumb(data.titulo);
       currentFotos = data.fotos;
+
       var grid = document.getElementById('fotos-grid');
-      if (!data.fotos.length) { grid.innerHTML = '<p class="empty">No hay fotos en este partido todavía.</p>'; return; }
+      if (!data.fotos.length) {
+        grid.innerHTML = '<p class="empty">No hay fotos en este partido todavía.</p>';
+        return;
+      }
       grid.innerHTML = '';
       data.fotos.forEach(function(f, i) {
         var item = document.createElement('div');
         item.className = 'foto-item';
         item.onclick = function() { openLightbox(i); };
         var img = document.createElement('img');
-        img.src = '/uploads/galeria/' + id + '/' + f.filename;
+        // f.filename es la URL completa de Cloudinary
+        img.src = f.filename;
         img.alt = data.titulo + ' - foto ' + (i + 1);
         img.loading = 'lazy';
         item.appendChild(img);
         grid.appendChild(item);
       });
     })
-    .catch(function() { document.getElementById('fotos-grid').innerHTML = '<p class="empty">No se pudieron cargar las fotos.</p>'; });
+    .catch(function() {
+      document.getElementById('fotos-grid').innerHTML = '<p class="empty">No se pudieron cargar las fotos.</p>';
+    });
 }
 
 function volverALista() {
@@ -229,17 +241,23 @@ function volverALista() {
   actualizarBreadcrumb(null);
 }
 
-function openLightbox(i) { lbIndex = i; document.getElementById('lightbox').classList.add('open'); updateLightbox(); }
+function openLightbox(i) {
+  lbIndex = i;
+  document.getElementById('lightbox').classList.add('open');
+  updateLightbox();
+}
 function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
 function lbMove(dir) { lbIndex = (lbIndex + dir + currentFotos.length) % currentFotos.length; updateLightbox(); }
 function updateLightbox() {
   var f = currentFotos[lbIndex];
-  var id = location.hash.replace('#', '');
-  document.getElementById('lb-img').src = '/uploads/galeria/' + id + '/' + f.filename;
+  // f.filename es la URL completa de Cloudinary
+  document.getElementById('lb-img').src = f.filename;
   document.getElementById('lb-counter').textContent = (lbIndex + 1) + ' / ' + currentFotos.length;
 }
 
-document.getElementById('lightbox').addEventListener('click', function(e) { if (e.target === this) closeLightbox(); });
+document.getElementById('lightbox').addEventListener('click', function(e) {
+  if (e.target === this) closeLightbox();
+});
 document.addEventListener('keydown', function(e) {
   if (!document.getElementById('lightbox').classList.contains('open')) return;
   if (e.key === 'ArrowLeft') lbMove(-1);
