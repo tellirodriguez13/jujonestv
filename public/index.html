@@ -296,11 +296,11 @@
           <div class="contact-info-value dorado">+34 667 43 87 46</div>
         </div>
       </a>
-      <a class="contact-card" href="mailto:jujonestv@gmail.com">
+      <a class="contact-card" href="/cdn-cgi/l/email-protection#761c031c19181305020036111b171f1a5815191b">
         <div class="contact-icon">✉️</div>
         <div>
           <div class="contact-info-label">Email</div>
-          <div class="contact-info-value">jujonestv@gmail.com</div>
+          <div class="contact-info-value"><span class="__cf_email__" data-cfemail="78120d1217161d0b0c0e381f15191114561b1715">[email&#160;protected]</span></div>
         </div>
       </a>
       <a class="contact-card" href="https://www.youtube.com/@jujonestv" target="_blank">
@@ -345,7 +345,7 @@
   <p>© 2026 Jujones TV · Huelva, España</p>
 </footer>
 
-<script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
 // ─── Stats desde API ───────────────────────────────────────────────────────────
 fetch('/api/config')
   .then(function(r){ return r.json(); })
@@ -409,8 +409,11 @@ fetch('/api/partidos')
     var max = Math.min(partidos.length, 6);
     for(var i = 0; i < max; i++){
       var p = partidos[i];
-      var imgHtml = p.portada
-        ? '<img class="galeria-card-img" src="/uploads/galeria/' + p.id + '/' + p.portada + '" alt="' + p.titulo + '" loading="lazy">'
+      var portadaSrc = p.portada
+        ? (p.portada.startsWith('http') ? p.portada : '/uploads/galeria/' + p.id + '/' + p.portada)
+        : null;
+      var imgHtml = portadaSrc
+        ? '<img class="galeria-card-img" src="' + portadaSrc + '" alt="' + p.titulo + '" loading="lazy">'
         : '<div style="width:100%;height:200px;background:var(--azul3);display:flex;align-items:center;justify-content:center;font-size:2.5rem">⚽</div>';
       var card = document.createElement('a');
       card.className = 'galeria-card';
@@ -444,75 +447,35 @@ function enviarFormulario(){
 }
 
 // ─── Vídeos de YouTube ────────────────────────────────────────────────────────
+// Usa embed directo de playlist del canal — no depende de proxies externos,
+// siempre muestra los últimos vídeos y funciona sin API key.
 (function(){
   var playerDiv = document.getElementById('yt-player');
   var statusDiv = document.getElementById('yt-status');
   var metaDiv   = document.getElementById('yt-meta');
   if(!playerDiv) return;
 
-  function formatDate(str){
-    try{ return new Date(str).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'}); }catch(e){ return ''; }
-  }
-
-  function renderGrid(videos){
-    statusDiv.innerHTML = '<div class="last-badge">&#9654; Últimos vídeos del canal</div>';
-    var html = '<div class="yt-grid">';
-    for(var i=0;i<videos.length;i++){
-      var v = videos[i];
-      var thumb = 'https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg';
-      html += '<div class="yt-grid-item"><a href="https://www.youtube.com/watch?v=' + v.videoId + '" target="_blank" rel="noopener">' +
-        '<div class="yt-grid-thumb"><img src="' + thumb + '" alt="' + v.title.replace(/"/g,'&quot;') + '" loading="lazy"></div>' +
-        '<div class="yt-grid-info"><div class="yt-grid-title">' + v.title + '</div>' +
-        (v.published ? '<div class="yt-grid-date">' + v.published + '</div>' : '') +
-        '</div></a></div>';
-    }
-    html += '</div>';
-    playerDiv.innerHTML = html;
+  function renderEmbed(handle){
+    if(statusDiv) statusDiv.innerHTML = '<div class="last-badge">&#9654; Últimos vídeos del canal</div>';
+    playerDiv.innerHTML =
+      '<div class="yt-embed">' +
+        '<iframe src="https://www.youtube.com/embed?listType=user_uploads&list=' + handle + '&rel=0" ' +
+          'allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">' +
+        '</iframe>' +
+      '</div>';
     if(metaDiv) metaDiv.innerHTML = '';
-  }
-
-  function showFallback(channelHandle){
-    statusDiv.innerHTML = '<div class="last-badge">&#9654; Últimos vídeos del canal</div>';
-    playerDiv.innerHTML = '<div class="yt-embed"><iframe src="https://www.youtube.com/embed?listType=user_uploads&list=' + channelHandle + '&rel=0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>';
-    if(metaDiv) metaDiv.innerHTML = '';
-  }
-
-  function fetchRSS(channelId){
-    var proxy = 'https://api.allorigins.win/raw?url=';
-    var rssUrl = 'https://www.youtube.com/feeds/videos.xml?channel_id=' + channelId;
-    return fetch(proxy + encodeURIComponent(rssUrl), { signal: AbortSignal.timeout(7000) })
-      .then(function(r){ if(!r.ok) throw new Error('fail'); return r.text(); })
-      .then(function(text){
-        var doc = new DOMParser().parseFromString(text, 'text/xml');
-        var entries = doc.querySelectorAll('entry');
-        if(!entries.length) throw new Error('empty');
-        var videos = [];
-        for(var i=0; i<Math.min(entries.length,6); i++){
-          var e = entries[i];
-          var videoId = (e.querySelector('videoId')||{}).textContent || '';
-          if(!videoId){ var idEl=(e.querySelector('id')||{}); videoId=(idEl.textContent||'').split(':').pop(); }
-          var title = (e.querySelector('title')||{}).textContent || '';
-          var pubEl  = e.querySelector('published');
-          if(videoId) videos.push({videoId:videoId, title:title, published: pubEl ? formatDate(pubEl.textContent) : ''});
-        }
-        return videos;
-      });
   }
 
   fetch('/api/config')
     .then(function(r){ return r.json(); })
     .then(function(cfg){
-      var channelId = cfg.youtube_channel_id || 'UCqQhqzgZnTCtHaxCFv6wRhw';
-      var handle    = cfg.youtube_handle    || 'jujonestv';
-      fetchRSS(channelId)
-        .then(function(videos){
-          if(videos.length) renderGrid(videos);
-          else showFallback(handle);
-        })
-        .catch(function(){ showFallback(handle); });
+      var handle = cfg.youtube_handle || 'jujonestv';
+      renderEmbed(handle);
     })
-    .catch(function(){ showFallback('jujonestv'); });
+    .catch(function(){
+      // Si la API falla, usar el handle por defecto
+      renderEmbed('jujonestv');
+    });
+
+  // Fin del módulo de YouTube
 })();
-</script>
-</body>
-</html>
