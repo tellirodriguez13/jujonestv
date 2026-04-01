@@ -289,18 +289,18 @@
   <p class="section-sub">Cuéntanos tu proyecto. Te respondemos en menos de 24 horas con una propuesta sin compromiso.</p>
   <div class="contacto-grid">
     <div class="contact-cards">
-      <a class="contact-card" href="tel:+34667438746">
+      <a class="contact-card" id="contact-phone-link" href="#">
         <div class="contact-icon">📞</div>
         <div>
           <div class="contact-info-label">Teléfono / WhatsApp</div>
-          <div class="contact-info-value dorado">+34 667 43 87 46</div>
+          <div class="contact-info-value dorado" id="contact-phone-text">—</div>
         </div>
       </a>
-      <a class="contact-card" href="mailto:jujonestv@gmail.com">
+      <a class="contact-card" id="contact-email-link" href="#">
         <div class="contact-icon">✉️</div>
         <div>
           <div class="contact-info-label">Email</div>
-          <div class="contact-info-value">jujonestv@gmail.com</div>
+          <div class="contact-info-value" id="contact-email-text">—</div>
         </div>
       </a>
       <a class="contact-card" href="https://www.youtube.com/@jujonestv" target="_blank">
@@ -324,6 +324,10 @@
       <div class="form-row"><label>Nombre</label><input type="text" id="cf-nombre" placeholder="Tu nombre"></div>
       <div class="form-row"><label>Email o teléfono</label><input type="text" id="cf-contacto" placeholder="Para responderte"></div>
       <div class="form-row"><label>Cuéntanos tu proyecto</label><textarea id="cf-mensaje" placeholder="¿Qué necesitas? Club, academia, evento..."></textarea></div>
+      <!-- Honeypot antibot: campo oculto que los bots rellenan pero los humanos no ven -->
+      <div class="form-row" style="position:absolute;left:-9999px;top:-9999px;opacity:0;pointer-events:none" aria-hidden="true">
+        <label>No rellenar</label><input type="text" id="cf-trap" tabindex="-1" autocomplete="off">
+      </div>
       <button class="btn-form" onclick="enviarFormulario()">Enviar mensaje</button>
     </div>
   </div>
@@ -345,7 +349,7 @@
   <p>© 2026 Jujones TV · Huelva, España</p>
 </footer>
 
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+<script>
 // ─── Stats desde API ───────────────────────────────────────────────────────────
 fetch('/api/config')
   .then(function(r){ return r.json(); })
@@ -432,6 +436,8 @@ fetch('/api/partidos')
 
 // ─── Formulario de contacto ───────────────────────────────────────────────────
 function enviarFormulario(){
+  // Honeypot: si este campo tiene valor, es un bot
+  if(document.getElementById('cf-trap') && document.getElementById('cf-trap').value){ return; }
   var nombre   = document.getElementById('cf-nombre').value.trim();
   var contacto = document.getElementById('cf-contacto').value.trim();
   var mensaje  = document.getElementById('cf-mensaje').value.trim();
@@ -466,6 +472,7 @@ function enviarFormulario(){
     if(metaDiv) metaDiv.innerHTML = '';
   }
 
+
   fetch('/api/config')
     .then(function(r){ return r.json(); })
     .then(function(cfg){
@@ -474,6 +481,21 @@ function enviarFormulario(){
     .catch(function(){
       renderEmbed('UCqQhqzgZnTCtHaxCFv6wRhw');
     });
+})();
+
+// ─── Contacto: desofuscación JS (evita scraping de bots) ─────────────────────
+(function(){
+  var u = 'jujonestv', d = 'gmail.com';
+  var email = u + '@' + d;
+  var tel = '+34 667 43 87 46';
+  var elEmail = document.getElementById('contact-email-text');
+  var elEmailLink = document.getElementById('contact-email-link');
+  var elPhone = document.getElementById('contact-phone-text');
+  var elPhoneLink = document.getElementById('contact-phone-link');
+  if(elEmail) elEmail.textContent = email;
+  if(elEmailLink) elEmailLink.href = 'mailto:' + email;
+  if(elPhone) elPhone.textContent = tel;
+  if(elPhoneLink) elPhoneLink.href = 'tel:+34667438746';
 })();
 </script>
 </body>
