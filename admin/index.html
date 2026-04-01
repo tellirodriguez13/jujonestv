@@ -318,6 +318,7 @@ var currentUser = null;
 // [FIX] Mapa de usuarios guardado por ID para editarUsuario sin pasar JSON por atributos HTML
 var _usuariosMap = {};
 var _articulosMap = {};
+var _partidosMap = {};
 
 document.addEventListener('DOMContentLoaded', function() {
   document.querySelectorAll('.nav-item[data-section]').forEach(function(el) {
@@ -385,6 +386,8 @@ function cargarPartidos() {
 }
 
 function renderPartidos(partidos) {
+  _partidosMap = {};
+  partidos.forEach(function(p) { _partidosMap[p.id] = p; });
   var tbody = document.getElementById('tbody-partidos');
   if (!partidos.length) { tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No hay partidos todavía</td></tr>'; return; }
   tbody.innerHTML = partidos.map(function(p) {
@@ -395,7 +398,7 @@ function renderPartidos(partidos) {
       '<td>' + (p.portada ? '<span class="badge badge-ok">✓ Sí</span>' : '<span class="badge badge-muted">No</span>') + '</td>' +
       '<td><div class="td-actions">' +
         '<button class="btn btn-ghost btn-sm" onclick="abrirModalFotos(\'' + p.id + '\',\'' + escHtml(p.titulo) + '\')">📸 Fotos</button>' +
-        '<button class="btn btn-ghost btn-sm" onclick="editarPartido(\'' + p.id + '\',\'' + escHtml(p.titulo) + '\',\'' + escHtml(p.fecha||'') + '\',\'' + escHtml(p.descripcion||'') + '\')">Editar</button>' +
+        '<button class="btn btn-ghost btn-sm" onclick="editarPartido(\'' + p.id + '\')">' + 'Editar</button>' +
         '<button class="btn btn-danger btn-sm" onclick="eliminarPartido(\'' + p.id + '\')">Eliminar</button>' +
       '</div></td></tr>';
   }).join('');
@@ -412,14 +415,16 @@ function abrirModalPartido() {
   abrirModal('modal-partido');
 }
 
-function editarPartido(id, titulo, fecha, desc) {
+function editarPartido(id) {
+  var p = _partidosMap[id];
+  if (!p) { toast('Partido no encontrado', true); return; }
   document.getElementById('modal-partido-title').textContent = 'Editar partido';
-  document.getElementById('partido-edit-id').value = id;
-  document.getElementById('partido-id').value = id;
+  document.getElementById('partido-edit-id').value = p.id;
+  document.getElementById('partido-id').value = p.id;
   document.getElementById('partido-id').disabled = true;
-  document.getElementById('partido-titulo').value = titulo;
-  document.getElementById('partido-fecha').value = fecha;
-  document.getElementById('partido-desc').value = desc;
+  document.getElementById('partido-titulo').value = p.titulo;
+  document.getElementById('partido-fecha').value = p.fecha || '';
+  document.getElementById('partido-desc').value = p.descripcion || '';
   abrirModal('modal-partido');
 }
 
@@ -467,8 +472,11 @@ function renderFotosList(fotos, partidoId, portada) {
   if (!fotos.length) { list.innerHTML = '<div style="color:#ffffff22;font-size:.8rem;grid-column:1/-1;text-align:center;padding:1rem">No hay fotos todavía</div>'; return; }
   list.innerHTML = fotos.map(function(f) {
     var esPortada = f.filename === portada;
+    var imgSrc = f.filename && f.filename.startsWith('http')
+      ? f.filename
+      : '/uploads/galeria/' + partidoId + '/' + f.filename;
     return '<div style="position:relative;border-radius:4px;overflow:hidden;border:' + (esPortada?'2px solid var(--dorado)':'1px solid #FEDA8C11') + '">' +
-      '<img src="/uploads/galeria/' + partidoId + '/' + f.filename + '" style="width:100%;height:80px;object-fit:cover;display:block">' +
+      '<img src="' + imgSrc + '" style="width:100%;height:80px;object-fit:cover;display:block">' +
       (esPortada?'<span style="position:absolute;top:3px;left:3px;background:var(--dorado);color:var(--azul);font-size:.55rem;font-weight:700;padding:.1rem .3rem;border-radius:2px">PORTADA</span>':'') +
       '<div style="display:flex;gap:.2rem;padding:.3rem;background:#020215">' +
         (!esPortada?'<button onclick="marcarPortada('+f.id+',\''+partidoId+'\')" style="flex:1;background:#FEDA8C22;border:none;color:var(--dorado);font-size:.65rem;cursor:pointer;border-radius:2px;padding:.2rem">⭐</button>':'') +
