@@ -3,23 +3,27 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const bcrypt = require('bcryptjs');
+const cloudinary = require('cloudinary').v2;
 const { pool } = require('../db');
 const { requireAuth, requireAdmin, validateString, validateSlug, validatePublicado, validateFecha, validateConfig } = require('../middleware');
 
 const router = express.Router();
 
-// ─── Utilidad: sanitizar HTML de forma básica (server-side) ──────────────────
-// [FIX MEDIO] Sin un sanitizador de HTML, un redactor puede inyectar <script>
-// que se ejecute para todos los visitantes (XSS almacenado).
-// Instalación requerida: npm install sanitize-html
-// Si prefieres no añadir dependencias, la función de abajo aplica un whitelist
-// muy restrictivo manualmente. Para producción, usa sanitize-html.
+// ─── Cloudinary ───────────────────────────────────────────────────────────────
+// Requiere las variables de entorno: CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY,
+// CLOUDINARY_API_SECRET (configúralas en Railway → Variables).
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key:    process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
+// ─── Sanitizador HTML ─────────────────────────────────────────────────────────
 let sanitizeHtml;
 try {
   sanitizeHtml = require('sanitize-html');
 } catch {
-  // Fallback si sanitize-html no está instalado: elimina todas las etiquetas script/iframe
-  sanitizeHtml = (html, opts) => {
+  sanitizeHtml = (html) => {
     if (typeof html !== 'string') return '';
     return html
       .replace(/<script[\s\S]*?<\/script>/gi, '')
@@ -37,11 +41,10 @@ const SANITIZE_OPTS = {
     'thead','tbody','tr','th','td','span','div','figure','figcaption',
   ],
   allowedAttributes: {
-    'a': ['href', 'target', 'rel'],
+    'a':   ['href', 'target', 'rel'],
     'img': ['src', 'alt', 'width', 'height'],
-    '*': ['class'],
+    '*':   ['class'],
   },
-  // Forzar rel noopener en enlaces externos
   transformTags: {
     'a': (tagName, attribs) => ({
       tagName,
@@ -50,103 +53,24 @@ const SANITIZE_OPTS = {
   },
 };
 
-// ─── Utilidad: validar MIME type real del archivo ─────────────────────────────
-// [FIX ALTO] La versión anterior solo comprobaba la extensión del nombre,
-// que un atacante puede falsificar (exploit.php → exploit.jpg).
-// Esta función lee los primeros bytes (magic bytes) del buffer para
-// identificar el tipo real del archivo.
-const MAGIC_BYTES = {
-  jpg:  [0xFF, 0xD8, 0xFF],
-  png:  [0x89, 0x50, 0x4E, 0x47],
-  gif:  [0x47, 0x49, 0x46, 0x38],
-  webp: [0x52, 0x49, 0x46, 0x46], // RIFF....WEBP
-};
-
+// ─── Validación de MIME por magic bytes ──────────────────────────────────────
 function isMimeAllowed(filePath) {
   try {
-    const fd = fs.openSync(filePath, 'r');
+    const fd  = fs.openSync(filePath, 'r');
     const buf = Buffer.alloc(12);
     fs.readSync(fd, buf, 0, 12, 0);
     fs.closeSync(fd);
-
     if (buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF) return true; // JPEG
     if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4E && buf[3] === 0x47) return true; // PNG
     if (buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x38) return true; // GIF
     if (buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46 &&
         buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50) return true; // WEBP
-
     return false;
   } catch {
     return false;
   }
 }
 
-// ─── Multer: fotos de partidos ────────────────────────────────────────────────
-const UPLOAD_BASE = path.resolve(__dirname, '../../public/uploads/galeria');
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const partidoId = req.params.id || req.body.partido_id || 'tmp';
-
-    // [FIX ALTO] Validar el partidoId antes de usarlo en una ruta del sistema de archivos.
-    // Sin esta validación, un valor como "../../../etc" puede escapar del directorio.
-    if (!validateSlug(partidoId)) {
-      return cb(new Error('ID de partido inválido'));
-    }
-
-    const dir = path.join(UPLOAD_BASE, partidoId);
-
-    // Doble comprobación: asegurarse de que el directorio resuelto
-    // está dentro del directorio base permitido (defense in depth).
-    const resolved = path.resolve(dir);
-    if (!resolved.startsWith(UPLOAD_BASE)) {
-      return cb(new Error('Ruta de destino no permitida'));
-    }
-
-    fs.mkdirSync(dir, { recursive: true });
-    cb(null, dir);
-  },
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const name = Date.now() + '-' + Math.round(Math.random() * 1e6) + ext;
-    cb(null, name);
-  }
-});
-
-const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
-
-const upload = multer({
-  storage,
-  limits: { fileSize: 20 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, ALLOWED_EXTENSIONS.includes(ext));
-  }
-});
-
-// ─── Multer: imágenes de artículos ───────────────────────────────────────────
-const UPLOAD_ARTICULOS = path.resolve(__dirname, '../../public/uploads/articulos');
-
-const uploadArticulo = multer({
-  storage: multer.diskStorage({
-    destination: (req, file, cb) => {
-      fs.mkdirSync(UPLOAD_ARTICULOS, { recursive: true });
-      cb(null, UPLOAD_ARTICULOS);
-    },
-    filename: (req, file, cb) => {
-      const ext = path.extname(file.originalname).toLowerCase();
-      cb(null, Date.now() + ext);
-    }
-  }),
-  limits: { fileSize: 20 * 1024 * 1024 },
-  // [FIX ALTO] uploadArticulo no tenía fileFilter en la versión original.
-  fileFilter: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, ALLOWED_EXTENSIONS.includes(ext));
-  }
-});
-
-// ─── Helper: verificar MIME tras subida y rechazar si es inválido ─────────────
 function verificarMimeYEliminar(file) {
   if (!file) return true;
   if (!isMimeAllowed(file.path)) {
@@ -156,15 +80,49 @@ function verificarMimeYEliminar(file) {
   return true;
 }
 
-// ─── Utilidad: error interno seguro ──────────────────────────────────────────
-// [FIX MEDIO] Los catch blocks anteriores exponían e.message directamente,
-// filtrando nombres de tablas, columnas y constraints de PostgreSQL.
-// Ahora los errores reales se loggean en servidor y el cliente recibe solo
-// un mensaje genérico.
+// ─── Helper: error interno seguro ────────────────────────────────────────────
 function serverError(res, context, err) {
   console.error(`[api/${context}]`, err);
   res.status(500).json({ error: 'Error interno del servidor' });
 }
+
+// ─── Helper: subir archivo a Cloudinary y eliminar temporal ──────────────────
+async function subirACloudinary(filePath, folder) {
+  try {
+    const result = await cloudinary.uploader.upload(filePath, {
+      folder,
+      resource_type: 'image',
+    });
+    return result.secure_url;
+  } finally {
+    // Eliminar siempre el temporal del disco, haya subido o no
+    try { fs.unlinkSync(filePath); } catch {}
+  }
+}
+
+// ─── Multer: almacenamiento temporal en disco (antes de subir a Cloudinary) ──
+const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+const TMP_DIR = path.resolve(__dirname, '../../tmp/uploads');
+
+const storageTmp = multer.diskStorage({
+  destination: (req, file, cb) => {
+    fs.mkdirSync(TMP_DIR, { recursive: true });
+    cb(null, TMP_DIR);
+  },
+  filename: (req, file, cb) => {
+    const ext  = path.extname(file.originalname).toLowerCase();
+    const name = Date.now() + '-' + Math.round(Math.random() * 1e6) + ext;
+    cb(null, name);
+  },
+});
+
+const fileFilter = (req, file, cb) => {
+  const ext = path.extname(file.originalname).toLowerCase();
+  cb(null, ALLOWED_EXTENSIONS.includes(ext));
+};
+
+const upload         = multer({ storage: storageTmp, limits: { fileSize: 20 * 1024 * 1024 }, fileFilter });
+const uploadArticulo = multer({ storage: storageTmp, limits: { fileSize: 20 * 1024 * 1024 }, fileFilter });
 
 // ─── PUBLIC ───────────────────────────────────────────────────────────────────
 
@@ -225,7 +183,6 @@ router.get('/articulos/:slug', async (req, res) => {
 // ─── PARTIDOS ADMIN ───────────────────────────────────────────────────────────
 
 router.post('/partidos', requireAuth, requireAdmin, async (req, res) => {
-  // [FIX ALTO] Añadido requireAdmin: antes cualquier redactor podía crear partidos.
   const { id, titulo, fecha, descripcion } = req.body;
   if (!id || !titulo) return res.status(400).json({ error: 'id y titulo son obligatorios' });
   if (!validateSlug(id)) return res.status(400).json({ error: 'El id solo puede contener minúsculas, números y guiones (máx. 100 caracteres)' });
@@ -245,7 +202,6 @@ router.post('/partidos', requireAuth, requireAdmin, async (req, res) => {
 });
 
 router.put('/partidos/:id', requireAuth, requireAdmin, async (req, res) => {
-  // [FIX ALTO] Añadido requireAdmin.
   const { titulo, fecha, descripcion, portada } = req.body;
   if (titulo !== undefined && !validateString(titulo, 200)) return res.status(400).json({ error: 'El título es inválido o demasiado largo (máx. 200 caracteres)' });
   if (!validateFecha(fecha)) return res.status(400).json({ error: 'Formato de fecha inválido' });
@@ -261,7 +217,6 @@ router.put('/partidos/:id', requireAuth, requireAdmin, async (req, res) => {
 });
 
 router.delete('/partidos/:id', requireAuth, requireAdmin, async (req, res) => {
-  // [FIX ALTO] Añadido requireAdmin: antes cualquier usuario autenticado podía borrar partidos.
   try {
     await pool.query('DELETE FROM fotos WHERE partido_id = $1', [req.params.id]);
     await pool.query('DELETE FROM partidos WHERE id = $1', [req.params.id]);
@@ -270,11 +225,9 @@ router.delete('/partidos/:id', requireAuth, requireAdmin, async (req, res) => {
 });
 
 router.post('/partidos/:id/fotos', requireAuth, requireAdmin, upload.array('fotos', 200), async (req, res) => {
-  // [FIX ALTO] Añadido requireAdmin + verificación de MIME real tras subida.
   const partidoId = req.params.id;
 
-  // Verificar MIME real de cada archivo subido
-  const archivosValidos = [];
+  const archivosValidos   = [];
   const archivosRechazados = [];
   for (const file of (req.files || [])) {
     if (verificarMimeYEliminar(file)) {
@@ -287,7 +240,6 @@ router.post('/partidos/:id/fotos', requireAuth, requireAdmin, upload.array('foto
   if (archivosRechazados.length > 0) {
     console.warn('[api/fotos] Archivos rechazados por MIME inválido:', archivosRechazados);
   }
-
   if (archivosValidos.length === 0) {
     return res.status(400).json({ error: 'No se subió ningún archivo de imagen válido' });
   }
@@ -299,11 +251,13 @@ router.post('/partidos/:id/fotos', requireAuth, requireAdmin, upload.array('foto
 
     const inserted = [];
     for (const file of archivosValidos) {
-      await pool.query('INSERT INTO fotos (partido_id, filename) VALUES ($1, $2)', [partidoId, file.filename]);
-      inserted.push(file.filename);
+      // Subir a Cloudinary (carpeta organizada por partido)
+      const url = await subirACloudinary(file.path, `jujonestv/galeria/${partidoId}`);
+      await pool.query('INSERT INTO fotos (partido_id, filename) VALUES ($1, $2)', [partidoId, url]);
+      inserted.push(url);
       if (!partido.portada) {
-        await pool.query('UPDATE partidos SET portada = $1 WHERE id = $2', [file.filename, partidoId]);
-        partido.portada = file.filename;
+        await pool.query('UPDATE partidos SET portada = $1 WHERE id = $2', [url, partidoId]);
+        partido.portada = url;
       }
     }
     res.json({ ok: true, count: inserted.length, files: inserted, rechazados: archivosRechazados });
@@ -311,20 +265,26 @@ router.post('/partidos/:id/fotos', requireAuth, requireAdmin, upload.array('foto
 });
 
 router.delete('/fotos/:id', requireAuth, requireAdmin, async (req, res) => {
-  // [FIX ALTO] Añadido requireAdmin.
   try {
     const { rows } = await pool.query('SELECT * FROM fotos WHERE id = $1', [req.params.id]);
     if (!rows[0]) return res.status(404).json({ error: 'Foto no encontrada' });
     const foto = rows[0];
-    const filePath = path.join(UPLOAD_BASE, foto.partido_id, foto.filename);
-    try { fs.unlinkSync(filePath); } catch {}
+    // Si el filename es una URL de Cloudinary, eliminarlo también en la nube
+    if (foto.filename && foto.filename.startsWith('http')) {
+      try {
+        // Extraer public_id de la URL de Cloudinary
+        const match = foto.filename.match(/\/jujonestv\/(.+)\.\w+$/);
+        if (match) await cloudinary.uploader.destroy(`jujonestv/${match[1]}`);
+      } catch (err) {
+        console.warn('[api/fotos/delete] No se pudo eliminar de Cloudinary:', err.message);
+      }
+    }
     await pool.query('DELETE FROM fotos WHERE id = $1', [req.params.id]);
     res.json({ ok: true });
   } catch (e) { serverError(res, 'fotos/delete', e); }
 });
 
 router.put('/fotos/:id/portada', requireAuth, requireAdmin, async (req, res) => {
-  // [FIX ALTO] Añadido requireAdmin.
   try {
     const { rows } = await pool.query('SELECT * FROM fotos WHERE id = $1', [req.params.id]);
     if (!rows[0]) return res.status(404).json({ error: 'Foto no encontrada' });
@@ -350,14 +310,11 @@ router.post('/articulos', requireAuth, uploadArticulo.single('imagen'), async (r
   if (!validatePublicado(publicado)) return res.status(400).json({ error: 'El campo publicado debe ser 0 o 1' });
   if (contenido && typeof contenido !== 'string') return res.status(400).json({ error: 'Contenido inválido' });
 
-  // [FIX ALTO] Verificar MIME real de la imagen
   if (req.file && !verificarMimeYEliminar(req.file)) {
     return res.status(400).json({ error: 'El archivo de imagen no es válido' });
   }
 
-  // [FIX MEDIO] Sanitizar el contenido HTML antes de guardarlo en BD
   const contenidoSanitizado = contenido ? sanitizeHtml(contenido, SANITIZE_OPTS) : '';
-
   const slug = titulo
     .toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -366,7 +323,10 @@ router.post('/articulos', requireAuth, uploadArticulo.single('imagen'), async (r
     .replace(/-+/g, '-')
     .substring(0, 80);
 
-  const imagen = req.file ? `/uploads/articulos/${req.file.filename}` : null;
+  let imagen = null;
+  if (req.file) {
+    imagen = await subirACloudinary(req.file.path, 'jujonestv/articulos');
+  }
 
   try {
     const { rows } = await pool.query(
@@ -383,19 +343,21 @@ router.put('/articulos/:id', requireAuth, uploadArticulo.single('imagen'), async
   if (!validatePublicado(publicado)) return res.status(400).json({ error: 'El campo publicado debe ser 0 o 1' });
   if (contenido !== undefined && typeof contenido !== 'string') return res.status(400).json({ error: 'Contenido inválido' });
 
-  // [FIX ALTO] Verificar MIME real de la imagen
   if (req.file && !verificarMimeYEliminar(req.file)) {
     return res.status(400).json({ error: 'El archivo de imagen no es válido' });
   }
 
-  // [FIX MEDIO] Sanitizar el contenido HTML antes de guardarlo en BD
   const contenidoSanitizado = contenido !== undefined ? sanitizeHtml(contenido, SANITIZE_OPTS) : undefined;
 
   try {
     const { rows } = await pool.query('SELECT * FROM articulos WHERE id = $1', [req.params.id]);
     if (!rows[0]) return res.status(404).json({ error: 'No encontrado' });
     const articulo = rows[0];
-    const imagen = req.file ? `/uploads/articulos/${req.file.filename}` : articulo.imagen;
+
+    let imagen = articulo.imagen;
+    if (req.file) {
+      imagen = await subirACloudinary(req.file.path, 'jujonestv/articulos');
+    }
 
     await pool.query(
       'UPDATE articulos SET titulo=$1, contenido=$2, publicado=$3, imagen=$4, updated_at=NOW() WHERE id=$5',
@@ -404,7 +366,7 @@ router.put('/articulos/:id', requireAuth, uploadArticulo.single('imagen'), async
         contenidoSanitizado !== undefined ? contenidoSanitizado : articulo.contenido,
         publicado !== undefined ? (publicado === '1' ? 1 : 0) : articulo.publicado,
         imagen,
-        req.params.id
+        req.params.id,
       ]
     );
     res.json({ ok: true });
@@ -421,7 +383,6 @@ router.delete('/articulos/:id', requireAuth, async (req, res) => {
 // ─── CONFIG ADMIN ─────────────────────────────────────────────────────────────
 
 router.put('/config', requireAuth, requireAdmin, async (req, res) => {
-  // [FIX ALTO] Añadido requireAdmin: antes cualquier usuario autenticado podía modificar la config del site.
   const updates = req.body;
   if (!updates || typeof updates !== 'object' || Array.isArray(updates)) {
     return res.status(400).json({ error: 'Body inválido' });
@@ -457,8 +418,7 @@ router.post('/admin/usuarios', requireAuth, requireAdmin, async (req, res) => {
   if (typeof password !== 'string' || password.length < 8 || password.length > 128) {
     return res.status(400).json({ error: 'La contraseña debe tener entre 8 y 128 caracteres' });
   }
-  const validRoles = ['admin', 'redactor'];
-  const userRole = validRoles.includes(role) ? role : 'redactor';
+  const userRole = ['admin', 'redactor'].includes(role) ? role : 'redactor';
   try {
     const hash = bcrypt.hashSync(password, 10);
     const { rows } = await pool.query(
@@ -481,13 +441,10 @@ router.put('/admin/usuarios/:id', requireAuth, requireAdmin, async (req, res) =>
     const { rows } = await pool.query('SELECT * FROM users WHERE id = $1', [req.params.id]);
     if (!rows[0]) return res.status(404).json({ error: 'Usuario no encontrado' });
     const user = rows[0];
-
     if (user.username === 'admin' && role && role !== 'admin') {
       return res.status(403).json({ error: 'No se puede cambiar el rol del admin principal' });
     }
-    const validRoles = ['admin', 'redactor'];
-    const newRole = validRoles.includes(role) ? role : user.role;
-
+    const newRole = ['admin', 'redactor'].includes(role) ? role : user.role;
     if (password) {
       const hash = bcrypt.hashSync(password, 10);
       await pool.query('UPDATE users SET password=$1, role=$2 WHERE id=$3', [hash, newRole, req.params.id]);

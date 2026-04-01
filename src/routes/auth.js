@@ -4,15 +4,13 @@ const { pool } = require('../db');
 const router = express.Router();
 
 // ─── Rate limiting de login (persistido en PostgreSQL) ───────────────────────
-// [FIX MEDIO] La versión anterior usaba un Map en memoria que se borraba
-// con cada reinicio/redeploy. Ahora los intentos se guardan en la BD,
-// sobreviviendo reinicios y siendo resistentes a reinicios forzados por atacantes.
+// Los intentos se guardan en BD, sobreviviendo reinicios y redeploys.
 //
-// Requiere crear esta tabla en tu BD si no existe:
+// Requiere la tabla login_attempts, creada automáticamente por initDB():
 //
 //   CREATE TABLE IF NOT EXISTS login_attempts (
-//     username     VARCHAR(64) PRIMARY KEY,
-//     intentos     INT NOT NULL DEFAULT 0,
+//     username        VARCHAR(64) PRIMARY KEY,
+//     intentos        INT NOT NULL DEFAULT 0,
 //     bloqueado_hasta TIMESTAMPTZ
 //   );
 
@@ -25,7 +23,7 @@ async function checkLoginBlock(username) {
     [username]
   );
   if (!rows[0]) return null;
-  const { intentos, bloqueado_hasta } = rows[0];
+  const { bloqueado_hasta } = rows[0];
   if (bloqueado_hasta && new Date(bloqueado_hasta) > new Date()) {
     const restante = Math.ceil((new Date(bloqueado_hasta) - Date.now()) / 1000 / 60);
     return `Cuenta bloqueada. Inténtalo de nuevo en ${restante} minuto(s).`;
@@ -38,8 +36,6 @@ async function checkLoginBlock(username) {
 }
 
 async function registerFailedAttempt(username) {
-  const bloqueadoHasta = null;
-  // Upsert: insertar o incrementar
   const { rows } = await pool.query(
     `INSERT INTO login_attempts (username, intentos, bloqueado_hasta)
      VALUES ($1, 1, NULL)
@@ -79,7 +75,7 @@ router.post('/login', async (req, res) => {
     const { rows } = await pool.query('SELECT * FROM users WHERE username = $1', [username]);
     const user = rows[0];
 
-    // [MANTENIDO] Comparación en tiempo constante: se evalúa bcrypt aunque el usuario
+    // Comparación en tiempo constante: se evalúa bcrypt aunque el usuario
     // no exista para evitar timing attacks que permitan enumerar usuarios.
     const passwordValida = user ? bcrypt.compareSync(password, user.password) : false;
 

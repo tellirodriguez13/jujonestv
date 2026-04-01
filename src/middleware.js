@@ -36,6 +36,7 @@ const CONFIG_CLAVES_PERMITIDAS = [
   'stat_videos', 'stat_clubes', 'stat_reproducciones', 'stat_porcentaje',
   'youtube_channel_id', 'youtube_handle'
 ];
+
 function validateConfig(updates) {
   for (const [k, v] of Object.entries(updates)) {
     if (!CONFIG_CLAVES_PERMITIDAS.includes(k)) return `Clave de config no permitida: ${k}`;

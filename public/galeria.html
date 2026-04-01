@@ -15,16 +15,23 @@
   .logo-img{width:40px;height:40px;border-radius:50%;object-fit:cover}
   .logo-text{font-family:'Russo One',sans-serif;font-size:1.45rem;letter-spacing:3px;color:var(--dorado)}
   nav ul{display:flex;gap:2rem;list-style:none;align-items:center}
-  nav ul a{color:#ffffff55;font-size:.85rem;font-weight:700;letter-spacing:2px;text-decoration:none;text-transform:uppercase;transition:color .2s}
+  nav ul a{color:#ffffff88;font-size:.85rem;font-weight:700;letter-spacing:2px;text-decoration:none;text-transform:uppercase;transition:color .2s}
   nav ul a:hover,nav ul a.active{color:var(--dorado)}
   .cta-nav{background:var(--dorado);color:var(--azul)!important;padding:.45rem 1.2rem;border-radius:3px;font-weight:700!important}
   .admin-nav{border:1px solid #FEDA8C44;color:var(--dorado)!important;padding:.45rem 1.2rem;border-radius:3px}
   .admin-nav:hover{background:#FEDA8C14!important}
 
-  .page-header{padding:4rem 2.5rem 3rem;border-bottom:1px solid #FEDA8C10}
+  /* ── MIGAS DE PAN ── */
+  .breadcrumb{padding:.8rem 2.5rem;display:flex;align-items:center;gap:.5rem;font-size:.75rem;color:#ffffff44;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid #FEDA8C08}
+  .breadcrumb a{color:#ffffff44;text-decoration:none;transition:color .2s}
+  .breadcrumb a:hover{color:var(--dorado)}
+  .breadcrumb span{color:#ffffff22}
+  .breadcrumb .current{color:#ffffff88}
+
+  .page-header{padding:3rem 2.5rem 2.5rem;border-bottom:1px solid #FEDA8C10}
   .section-label{color:var(--dorado);font-size:.7rem;letter-spacing:3px;text-transform:uppercase;font-weight:700;margin-bottom:.6rem}
   .section-title{font-family:'Russo One',sans-serif;font-size:clamp(2.5rem,6vw,5rem);letter-spacing:1px;line-height:1;text-transform:uppercase}
-  .section-sub{color:#ffffff44;font-size:1rem;max-width:480px;line-height:1.6;margin-top:.6rem;font-weight:400}
+  .section-sub{color:#ffffff66;font-size:1rem;max-width:480px;line-height:1.6;margin-top:.6rem;font-weight:400}
 
   .partidos-view{padding:3rem 2.5rem}
   .partidos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem}
@@ -34,15 +41,15 @@
   .partido-card-img-placeholder{width:100%;height:210px;background:var(--azul3);display:flex;align-items:center;justify-content:center;font-size:3rem}
   .partido-card-body{padding:1.3rem 1.6rem}
   .partido-card-title{font-family:'Russo One',sans-serif;font-size:1rem;color:var(--blanco);letter-spacing:.5px;text-transform:uppercase;margin-bottom:.3rem}
-  .partido-card-meta{font-size:.8rem;color:#ffffff33;letter-spacing:1px}
+  .partido-card-meta{font-size:.8rem;color:#ffffff55;letter-spacing:1px}
   .badge-count{display:inline-block;background:#FEDA8C18;border:1px solid #FEDA8C33;color:var(--dorado);font-size:.7rem;letter-spacing:1px;padding:.15rem .5rem;border-radius:2px;margin-left:.5rem}
 
   .detalle-view{display:none;padding:2rem 2.5rem 4rem}
-  .back-btn{display:inline-flex;align-items:center;gap:.5rem;color:#ffffff44;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;cursor:pointer;border:none;background:none;padding:0;margin-bottom:2rem;transition:color .2s}
+  .back-btn{display:inline-flex;align-items:center;gap:.5rem;color:#ffffff66;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;cursor:pointer;border:none;background:none;padding:0;margin-bottom:2rem;transition:color .2s}
   .back-btn:hover{color:var(--dorado)}
   .detalle-header{margin-bottom:2rem}
   .detalle-titulo{font-family:'Russo One',sans-serif;font-size:clamp(1.8rem,4vw,3.2rem);text-transform:uppercase;letter-spacing:1px}
-  .detalle-meta{font-size:.9rem;color:#ffffff33;margin-top:.4rem;letter-spacing:1px}
+  .detalle-meta{font-size:.9rem;color:#ffffff44;margin-top:.4rem;letter-spacing:1px}
   .detalle-desc{font-size:1rem;color:#ffffff66;margin-top:.6rem;line-height:1.6;max-width:600px}
 
   .fotos-grid{columns:3;column-gap:1rem;gap:1rem}
@@ -57,15 +64,15 @@
   .lb-nav:hover{background:#FEDA8C44}
   .lb-prev{left:1.5rem}
   .lb-next{right:1.5rem}
-  .lb-close{position:absolute;top:1rem;right:1rem;background:#FEDA8C22;border:1px solid #FEDA8C33;color:var(--dorado);font-size:1rem;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:3px;font-family:'Russo One',sans-serif}
-  .lb-counter{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);font-size:.8rem;color:#ffffff44;letter-spacing:2px}
+  .lb-close{position:absolute;top:1rem;right:1rem;background:#FEDA8C22;border:1px solid #FEDA8C33;color:var(--dorado);font-size:1rem;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:3px}
+  .lb-counter{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);font-size:.8rem;color:#ffffff66;letter-spacing:2px}
 
-  .loading{text-align:center;padding:4rem;color:#ffffff22;letter-spacing:2px;text-transform:uppercase;font-size:.9rem}
-  .empty{color:#ffffff22;font-size:1rem;padding:3rem 0}
+  .loading{text-align:center;padding:4rem;color:#ffffff33;letter-spacing:2px;text-transform:uppercase;font-size:.9rem}
+  .empty{color:#ffffff33;font-size:1rem;padding:3rem 0}
 
   footer{background:#020215;padding:2rem 2.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;border-top:1px solid #FEDA8C0a}
   .footer-logo{font-family:'Russo One',sans-serif;font-size:1.1rem;letter-spacing:3px;color:var(--dorado)}
-  footer p{font-size:.78rem;color:#ffffff1a;font-weight:400}
+  footer p{font-size:.78rem;color:#ffffff44;font-weight:400}
 
   @media(max-width:768px){
     nav ul{display:none}
@@ -73,6 +80,7 @@
     .page-header,.partidos-view,.detalle-view{padding-left:1.5rem;padding-right:1.5rem}
     .partidos-grid{grid-template-columns:1fr}
     .lb-nav{display:none}
+    .breadcrumb{padding-left:1.5rem;padding-right:1.5rem}
   }
   @media(max-width:480px){.fotos-grid{columns:1}}
 </style>
@@ -93,6 +101,13 @@
     <li><a class="admin-nav" href="/admin">Admin</a></li>
     <li><a class="cta-nav" href="/#contacto">Contrátanos</a></li>
   </ul>
+</nav>
+
+<!-- MIGAS DE PAN -->
+<nav class="breadcrumb" id="breadcrumb" aria-label="Navegación">
+  <a href="/">Inicio</a>
+  <span>›</span>
+  <span class="current" id="breadcrumb-current">Galería</span>
 </nav>
 
 <div class="page-header">
@@ -133,10 +148,20 @@
 var currentFotos = [];
 var lbIndex = 0;
 
+function actualizarBreadcrumb(partidoTitulo) {
+  var bc = document.getElementById('breadcrumb');
+  var current = document.getElementById('breadcrumb-current');
+  if (partidoTitulo) {
+    bc.innerHTML = '<a href="/">Inicio</a><span>›</span><a href="/galeria">Galería</a><span>›</span><span class="current">' + partidoTitulo + '</span>';
+  } else {
+    bc.innerHTML = '<a href="/">Inicio</a><span>›</span><span class="current">Galería</span>';
+  }
+}
+
 function cargarPartidos() {
   fetch('/api/partidos')
-    .then(r => r.json())
-    .then(partidos => {
+    .then(function(r) { return r.json(); })
+    .then(function(partidos) {
       document.getElementById('loading-partidos').style.display = 'none';
       var grid = document.getElementById('partidos-grid');
       grid.style.display = 'grid';
@@ -144,10 +169,10 @@ function cargarPartidos() {
         grid.innerHTML = '<p class="empty">No hay partidos aún. Pronto se añadirán más.</p>';
         return;
       }
-      partidos.forEach(p => {
+      partidos.forEach(function(p) {
         var card = document.createElement('a');
         card.className = 'partido-card';
-        card.href = '#' + p.id;
+        card.href = '/galeria#' + p.id;
         card.onclick = function(e) { e.preventDefault(); abrirPartido(p.id); };
         var imgHtml = p.portada
           ? '<img class="partido-card-img" src="/uploads/galeria/' + p.id + '/' + p.portada + '" alt="' + p.titulo + '" loading="lazy">'
@@ -159,22 +184,23 @@ function cargarPartidos() {
         grid.appendChild(card);
       });
     })
-    .catch(() => { document.getElementById('loading-partidos').innerHTML = 'No se pudo cargar la galería.'; });
+    .catch(function() { document.getElementById('loading-partidos').innerHTML = 'No se pudo cargar la galería.'; });
 }
 
 function abrirPartido(id) {
-  history.pushState({}, '', '#' + id);
+  history.pushState({}, '', '/galeria#' + id);
   document.getElementById('partidos-view').style.display = 'none';
   document.getElementById('detalle-view').style.display = 'block';
   document.getElementById('fotos-grid').innerHTML = '<div class="loading">Cargando fotos...</div>';
 
   fetch('/api/partidos/' + id)
-    .then(r => r.json())
-    .then(data => {
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
       document.getElementById('detalle-titulo').textContent = data.titulo;
       document.getElementById('detalle-meta').textContent = [data.fecha, data.fotos.length + ' fotos'].filter(Boolean).join(' · ');
       document.getElementById('detalle-desc').textContent = data.descripcion || '';
       document.getElementById('page-title').textContent = data.titulo;
+      actualizarBreadcrumb(data.titulo);
       currentFotos = data.fotos;
       var grid = document.getElementById('fotos-grid');
       if (!data.fotos.length) { grid.innerHTML = '<p class="empty">No hay fotos en este partido todavía.</p>'; return; }
@@ -191,7 +217,7 @@ function abrirPartido(id) {
         grid.appendChild(item);
       });
     })
-    .catch(() => { document.getElementById('fotos-grid').innerHTML = '<p class="empty">No se pudieron cargar las fotos.</p>'; });
+    .catch(function() { document.getElementById('fotos-grid').innerHTML = '<p class="empty">No se pudieron cargar las fotos.</p>'; });
 }
 
 function volverALista() {
@@ -200,6 +226,7 @@ function volverALista() {
   document.getElementById('partidos-view').style.display = 'block';
   document.getElementById('page-title').textContent = 'Galería';
   document.getElementById('page-sub').textContent = 'Todos los partidos y eventos que hemos cubierto.';
+  actualizarBreadcrumb(null);
 }
 
 function openLightbox(i) { lbIndex = i; document.getElementById('lightbox').classList.add('open'); updateLightbox(); }
@@ -211,6 +238,7 @@ function updateLightbox() {
   document.getElementById('lb-img').src = '/uploads/galeria/' + id + '/' + f.filename;
   document.getElementById('lb-counter').textContent = (lbIndex + 1) + ' / ' + currentFotos.length;
 }
+
 document.getElementById('lightbox').addEventListener('click', function(e) { if (e.target === this) closeLightbox(); });
 document.addEventListener('keydown', function(e) {
   if (!document.getElementById('lightbox').classList.contains('open')) return;
@@ -221,7 +249,7 @@ document.addEventListener('keydown', function(e) {
 
 cargarPartidos();
 var hash = location.hash.replace('#', '');
-if (hash) setTimeout(() => abrirPartido(hash), 100);
+if (hash) setTimeout(function() { abrirPartido(hash); }, 100);
 window.addEventListener('popstate', function() {
   var h = location.hash.replace('#', '');
   if (h) abrirPartido(h); else volverALista();

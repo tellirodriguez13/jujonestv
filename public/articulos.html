@@ -10,25 +10,29 @@
   :root{--azul:#050539;--azul2:#080860;--azul3:#0b0b72;--dorado:#FEDA8C;--dorado-dark:#e8c46e;--blanco:#FFFFFF}
   body{background:var(--azul);color:var(--blanco);font-family:'Barlow Condensed',sans-serif;overflow-x:hidden}
 
-  /* ── NAV ────────────────────────────────────────── */
   nav{display:flex;justify-content:space-between;align-items:center;padding:1.1rem 2.5rem;border-bottom:1px solid #FEDA8C1a;position:sticky;top:0;z-index:99;background:var(--azul)}
   .logo-wrap{display:flex;align-items:center;gap:.75rem;text-decoration:none}
   .logo-img{width:40px;height:40px;border-radius:50%;object-fit:cover}
   .logo-text{font-family:'Russo One',sans-serif;font-size:1.45rem;letter-spacing:3px;color:var(--dorado)}
   nav ul{display:flex;gap:2rem;list-style:none;align-items:center}
-  nav ul a{color:#ffffff55;font-size:.85rem;font-weight:700;letter-spacing:2px;text-decoration:none;text-transform:uppercase;transition:color .2s}
+  nav ul a{color:#ffffff88;font-size:.85rem;font-weight:700;letter-spacing:2px;text-decoration:none;text-transform:uppercase;transition:color .2s}
   nav ul a:hover,nav ul a.active{color:var(--dorado)}
   .cta-nav{background:var(--dorado);color:var(--azul)!important;padding:.45rem 1.2rem;border-radius:3px;font-weight:700!important}
   .admin-nav{border:1px solid #FEDA8C44;color:var(--dorado)!important;padding:.45rem 1.2rem;border-radius:3px}
   .admin-nav:hover{background:#FEDA8C14!important;color:var(--dorado)!important}
 
-  /* ── HEADER ─────────────────────────────────────── */
-  .page-header{padding:4rem 2.5rem 3rem;border-bottom:1px solid #FEDA8C10}
+  /* ── MIGAS DE PAN ── */
+  .breadcrumb{padding:.8rem 2.5rem;display:flex;align-items:center;gap:.5rem;font-size:.75rem;color:#ffffff44;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid #FEDA8C08}
+  .breadcrumb a{color:#ffffff44;text-decoration:none;transition:color .2s}
+  .breadcrumb a:hover{color:var(--dorado)}
+  .breadcrumb span{color:#ffffff22}
+  .breadcrumb .current{color:#ffffff88}
+
+  .page-header{padding:3rem 2.5rem 2.5rem;border-bottom:1px solid #FEDA8C10}
   .section-label{color:var(--dorado);font-size:.7rem;letter-spacing:3px;text-transform:uppercase;font-weight:700;margin-bottom:.6rem}
   .section-title{font-family:'Russo One',sans-serif;font-size:clamp(2.5rem,6vw,5rem);letter-spacing:1px;line-height:1;text-transform:uppercase}
-  .section-sub{color:#ffffff44;font-size:1rem;max-width:480px;line-height:1.6;margin-top:.6rem;font-weight:400}
+  .section-sub{color:#ffffff66;font-size:1rem;max-width:480px;line-height:1.6;margin-top:.6rem;font-weight:400}
 
-  /* ── LISTA ──────────────────────────────────────── */
   .lista-view{padding:3rem 2.5rem}
   .articulos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.8rem}
 
@@ -39,16 +43,15 @@
   .card-img-placeholder{width:100%;height:200px;background:var(--azul3);display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:#FEDA8C33}
 
   .card-body{padding:1.4rem 1.6rem 1.6rem}
-  .card-date{font-size:.72rem;color:#ffffff33;letter-spacing:2px;text-transform:uppercase;margin-bottom:.6rem}
+  .card-date{font-size:.72rem;color:#ffffff55;letter-spacing:2px;text-transform:uppercase;margin-bottom:.6rem}
   .card-title{font-family:'Russo One',sans-serif;font-size:1.05rem;color:var(--blanco);letter-spacing:.3px;line-height:1.3;text-transform:uppercase;margin-bottom:.7rem}
-  .card-excerpt{font-family:'Barlow',sans-serif;font-size:.88rem;color:#ffffff55;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .card-excerpt{font-family:'Barlow',sans-serif;font-size:.88rem;color:#ffffff77;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .card-leer{display:inline-flex;align-items:center;gap:.4rem;margin-top:1rem;font-size:.78rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--dorado);transition:gap .2s}
   .articulo-card:hover .card-leer{gap:.7rem}
 
-  /* ── DETALLE ────────────────────────────────────── */
   .detalle-view{display:none;max-width:800px;margin:0 auto;padding:3rem 2.5rem 5rem}
 
-  .back-btn{display:inline-flex;align-items:center;gap:.5rem;color:#ffffff44;font-size:.78rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;cursor:pointer;border:none;background:none;padding:0;margin-bottom:2.5rem;transition:color .2s}
+  .back-btn{display:inline-flex;align-items:center;gap:.5rem;color:#ffffff66;font-size:.78rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;cursor:pointer;border:none;background:none;padding:0;margin-bottom:2.5rem;transition:color .2s}
   .back-btn:hover{color:var(--dorado)}
 
   .detalle-fecha{font-size:.72rem;color:var(--dorado);letter-spacing:3px;text-transform:uppercase;margin-bottom:.8rem}
@@ -63,29 +66,27 @@
   .detalle-contenido a{color:var(--dorado);text-decoration:underline;text-underline-offset:3px}
   .detalle-contenido ul,.detalle-contenido ol{padding-left:1.5em;margin-bottom:1.2em}
   .detalle-contenido li{margin-bottom:.4em}
-  .detalle-contenido blockquote{border-left:3px solid var(--dorado);padding-left:1.2em;margin:1.5em 0;color:#ffffff66;font-style:italic}
+  .detalle-contenido blockquote{border-left:3px solid var(--dorado);padding-left:1.2em;margin:1.5em 0;color:#ffffff88;font-style:italic}
   .detalle-contenido strong{color:var(--blanco);font-weight:700}
   .detalle-contenido img{max-width:100%;border-radius:4px;margin:1em 0}
 
   .divider{border:none;border-top:1px solid #FEDA8C10;margin:3rem 0}
 
-  /* ── ESTADOS ────────────────────────────────────── */
-  .loading{text-align:center;padding:5rem;color:#ffffff22;letter-spacing:2px;text-transform:uppercase;font-size:.9rem}
+  .loading{text-align:center;padding:5rem;color:#ffffff33;letter-spacing:2px;text-transform:uppercase;font-size:.9rem}
   .empty-state{text-align:center;padding:5rem 2rem}
   .empty-icon{font-size:3rem;margin-bottom:1rem;opacity:.3}
-  .empty-text{font-size:1rem;color:#ffffff33;letter-spacing:1px}
+  .empty-text{font-size:1rem;color:#ffffff44;letter-spacing:1px}
 
-  /* ── FOOTER ─────────────────────────────────────── */
   footer{background:#020215;padding:2rem 2.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;border-top:1px solid #FEDA8C0a}
   .footer-logo{font-family:'Russo One',sans-serif;font-size:1.1rem;letter-spacing:3px;color:var(--dorado)}
-  footer p{font-size:.78rem;color:#ffffff1a;font-weight:400}
+  footer p{font-size:.78rem;color:#ffffff44;font-weight:400}
 
-  /* ── RESPONSIVE ─────────────────────────────────── */
   @media(max-width:768px){
     nav ul{display:none}
     .lista-view,.detalle-view{padding-left:1.5rem;padding-right:1.5rem}
     .articulos-grid{grid-template-columns:1fr}
     .page-header{padding:2.5rem 1.5rem 2rem}
+    .breadcrumb{padding-left:1.5rem;padding-right:1.5rem}
   }
 </style>
 </head>
@@ -107,20 +108,24 @@
   </ul>
 </nav>
 
-<!-- ── HEADER ───────────────────────────────────── -->
+<!-- MIGAS DE PAN -->
+<nav class="breadcrumb" id="breadcrumb" aria-label="Navegación">
+  <a href="/">Inicio</a>
+  <span>›</span>
+  <span class="current" id="breadcrumb-current">Artículos</span>
+</nav>
+
 <div class="page-header" id="page-header">
   <div class="section-label">Noticias y análisis</div>
   <div class="section-title" id="page-title">Artículos</div>
   <p class="section-sub" id="page-sub">Crónicas, reportajes y noticias del fútbol onubense.</p>
 </div>
 
-<!-- ── LISTA ────────────────────────────────────── -->
 <div class="lista-view" id="lista-view">
   <div class="loading" id="loading-articulos">Cargando artículos...</div>
   <div class="articulos-grid" id="articulos-grid" style="display:none"></div>
 </div>
 
-<!-- ── DETALLE ──────────────────────────────────── -->
 <div class="detalle-view" id="detalle-view">
   <button class="back-btn" onclick="volverALista()">← Volver a artículos</button>
   <div class="detalle-fecha" id="detalle-fecha"></div>
@@ -136,7 +141,6 @@
 </footer>
 
 <script>
-// ── Helpers ──────────────────────────────────────────────────────────────────
 function formatDate(str) {
   if (!str) return '';
   var d = new Date(str);
@@ -146,25 +150,25 @@ function formatDate(str) {
 
 function excerpt(text, max) {
   if (!text) return '';
-  // Strip simple HTML tags for excerpt
   var plain = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   return plain.length > max ? plain.substring(0, max) + '…' : plain;
 }
 
-// Render contenido: si tiene HTML, renderizarlo; si es texto plano, convertir saltos de línea en párrafos
 function renderContenido(texto) {
   if (!texto) return '<p style="color:#ffffff33">Sin contenido.</p>';
-  // Detectar si parece HTML
-  if (/<[a-z][\s\S]*>/i.test(texto)) {
-    return texto;
-  }
-  // Texto plano → párrafos
-  return texto.split(/\n\n+/).map(function(p) {
-    return '<p>' + p.replace(/\n/g, '<br>') + '</p>';
-  }).join('');
+  if (/<[a-z][\s\S]*>/i.test(texto)) return texto;
+  return texto.split(/\n\n+/).map(function(p) { return '<p>' + p.replace(/\n/g, '<br>') + '</p>'; }).join('');
 }
 
-// ── Cargar lista ─────────────────────────────────────────────────────────────
+function actualizarBreadcrumb(articuloTitulo) {
+  var bc = document.getElementById('breadcrumb');
+  if (articuloTitulo) {
+    bc.innerHTML = '<a href="/">Inicio</a><span>›</span><a href="/articulos">Artículos</a><span>›</span><span class="current">' + articuloTitulo + '</span>';
+  } else {
+    bc.innerHTML = '<a href="/">Inicio</a><span>›</span><span class="current">Artículos</span>';
+  }
+}
+
 function cargarArticulos() {
   fetch('/api/articulos')
     .then(function(r) { return r.json(); })
@@ -172,23 +176,19 @@ function cargarArticulos() {
       document.getElementById('loading-articulos').style.display = 'none';
       var grid = document.getElementById('articulos-grid');
       grid.style.display = 'grid';
-
       if (!articulos.length) {
         grid.style.display = 'block';
         grid.innerHTML = '<div class="empty-state"><div class="empty-icon">📰</div><div class="empty-text">Próximamente nuevos artículos</div></div>';
         return;
       }
-
       articulos.forEach(function(a) {
         var card = document.createElement('a');
         card.className = 'articulo-card';
         card.href = '/articulos/' + a.slug;
         card.onclick = function(e) { e.preventDefault(); abrirArticulo(a.slug); };
-
         var imgHtml = a.imagen
           ? '<img class="card-img" src="' + a.imagen + '" alt="' + a.titulo + '" loading="lazy">'
           : '<div class="card-img-placeholder">📰</div>';
-
         card.innerHTML = imgHtml +
           '<div class="card-body">' +
             '<div class="card-date">' + formatDate(a.created_at) + '</div>' +
@@ -199,12 +199,9 @@ function cargarArticulos() {
         grid.appendChild(card);
       });
     })
-    .catch(function() {
-      document.getElementById('loading-articulos').textContent = 'No se pudieron cargar los artículos.';
-    });
+    .catch(function() { document.getElementById('loading-articulos').textContent = 'No se pudieron cargar los artículos.'; });
 }
 
-// ── Abrir artículo ───────────────────────────────────────────────────────────
 function abrirArticulo(slug) {
   history.pushState({slug: slug}, '', '/articulos/' + slug);
   document.getElementById('lista-view').style.display = 'none';
@@ -213,60 +210,39 @@ function abrirArticulo(slug) {
   document.getElementById('detalle-contenido').innerHTML = '<div class="loading">Cargando…</div>';
 
   fetch('/api/articulos/' + slug)
-    .then(function(r) {
-      if (!r.ok) throw new Error('not found');
-      return r.json();
-    })
+    .then(function(r) { if (!r.ok) throw new Error('not found'); return r.json(); })
     .then(function(a) {
       document.title = a.titulo + ' · Jujones TV';
       document.getElementById('detalle-fecha').textContent = formatDate(a.created_at);
       document.getElementById('detalle-titulo').textContent = a.titulo;
-
+      actualizarBreadcrumb(a.titulo);
       var imgEl = document.getElementById('detalle-imagen');
-      if (a.imagen) {
-        imgEl.src = a.imagen;
-        imgEl.alt = a.titulo;
-        imgEl.style.display = 'block';
-      } else {
-        imgEl.style.display = 'none';
-      }
-
+      if (a.imagen) { imgEl.src = a.imagen; imgEl.alt = a.titulo; imgEl.style.display = 'block'; }
+      else imgEl.style.display = 'none';
       document.getElementById('detalle-contenido').innerHTML = renderContenido(a.contenido);
     })
-    .catch(function() {
-      document.getElementById('detalle-contenido').innerHTML =
-        '<p style="color:#ffffff44">Artículo no encontrado.</p>';
-    });
+    .catch(function() { document.getElementById('detalle-contenido').innerHTML = '<p style="color:#ffffff44">Artículo no encontrado.</p>'; });
 }
 
-// ── Volver a lista ───────────────────────────────────────────────────────────
 function volverALista() {
   history.pushState({}, '', '/articulos');
   document.title = 'Artículos · Jujones TV';
   document.getElementById('detalle-view').style.display = 'none';
   document.getElementById('lista-view').style.display = 'block';
   document.getElementById('page-header').style.display = 'block';
+  actualizarBreadcrumb(null);
 }
 
-// ── Routing por URL ──────────────────────────────────────────────────────────
-window.addEventListener('popstate', function(e) {
+window.addEventListener('popstate', function() {
   var path = location.pathname;
   var match = path.match(/^\/articulos\/(.+)$/);
-  if (match) {
-    abrirArticulo(match[1]);
-  } else {
-    volverALista();
-  }
+  if (match) abrirArticulo(match[1]); else volverALista();
 });
 
-// ── Init ─────────────────────────────────────────────────────────────────────
 cargarArticulos();
-
 var path = location.pathname;
 var matchSlug = path.match(/^\/articulos\/(.+)$/);
-if (matchSlug) {
-  setTimeout(function() { abrirArticulo(matchSlug[1]); }, 80);
-}
+if (matchSlug) setTimeout(function() { abrirArticulo(matchSlug[1]); }, 80);
 </script>
 </body>
 </html>

@@ -13,8 +13,6 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // ─── Validación de variables de entorno obligatorias ─────────────────────────
-// [FIX CRÍTICO] El secret de sesión debe estar definido en entorno.
-// Nunca debe tener un valor por defecto hardcodeado en el código.
 if (!process.env.SESSION_SECRET) {
   console.error('ERROR: La variable de entorno SESSION_SECRET no está definida.');
   console.error('Genera un valor seguro con: node -e "console.log(require(\'crypto\').randomBytes(64).toString(\'hex\'))"');
@@ -27,16 +25,14 @@ app.use((req, res, next) => {
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-
-  // [FIX MEDIO] Añadir Content-Security-Policy
-  // Ajusta los dominios según los recursos externos que uses (YouTube, etc.)
   res.setHeader(
     'Content-Security-Policy',
     [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: https: blob:",
+      // Permitir imágenes desde Cloudinary además de las propias
+      "img-src 'self' data: https: blob: https://res.cloudinary.com",
       "media-src 'self' https://www.youtube.com",
       "frame-src https://www.youtube.com",
       "connect-src 'self'",
@@ -46,7 +42,6 @@ app.use((req, res, next) => {
       "form-action 'self'",
     ].join('; ')
   );
-
   res.removeHeader('X-Powered-By');
   next();
 });
@@ -81,16 +76,12 @@ setInterval(() => {
 }, 5 * 60 * 1000);
 
 // ─── Middleware ───────────────────────────────────────────────────────────────
-
-// [FIX ALTO] CORS restringido a los orígenes propios del proyecto.
-// Reemplaza los dominios si cambias de hosting.
 const allowedOrigins = (process.env.CORS_ORIGINS || 'https://jujonestv.up.railway.app')
   .split(',')
   .map(o => o.trim());
 
 app.use(cors({
   origin: (origin, callback) => {
-    // Permitir peticiones sin origen (ej. Postman, curl) solo en desarrollo
     if (!origin && process.env.NODE_ENV !== 'production') return callback(null, true);
     if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
     callback(new Error(`Origen no permitido por CORS: ${origin}`));
@@ -101,21 +92,23 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// [FIX CRÍTICO] Cookie segura con httpOnly y sameSite.
-// secure:true requiere HTTPS (Railway lo proporciona en producción).
+app.set('trust proxy', 1);
+
 app.use(session({
   secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   cookie: {
     secure: process.env.NODE_ENV === 'production',
-    httpOnly: true,       // La cookie no es accesible desde JavaScript del cliente
-    sameSite: 'lax',      // Protección CSRF básica
+    httpOnly: true,
+    sameSite: 'lax',
     maxAge: 24 * 60 * 60 * 1000,
   },
 }));
 
 // ─── Static files ─────────────────────────────────────────────────────────────
+// Nota: las imágenes ya no se sirven desde /uploads (están en Cloudinary),
+// pero se mantiene la ruta por compatibilidad con imágenes antiguas que pudieran existir.
 app.use(express.static(path.join(__dirname, '../public')));
 app.use('/uploads', express.static(path.join(__dirname, '../public/uploads')));
 
@@ -130,7 +123,7 @@ app.get('/galeria', (req, res) => res.sendFile(path.join(__dirname, '../public/g
 app.get('/articulos', (req, res) => res.sendFile(path.join(__dirname, '../public/articulos.html')));
 app.get('/articulos/:slug', (req, res) => res.sendFile(path.join(__dirname, '../public/articulos.html')));
 
-// ─── Arranque: inicializar BD primero, luego escuchar ────────────────────────
+// ─── Arranque ────────────────────────────────────────────────────────────────
 initDB()
   .then(() => {
     app.listen(PORT, () => {
