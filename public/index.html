@@ -296,11 +296,11 @@
           <div class="contact-info-value dorado">+34 667 43 87 46</div>
         </div>
       </a>
-      <a class="contact-card" href="/cdn-cgi/l/email-protection#82e8f7e8edece7f1f6f4c2e5efe3ebeeace1edef">
+      <a class="contact-card" href="mailto:jujonestv@gmail.com">
         <div class="contact-icon">✉️</div>
         <div>
           <div class="contact-info-label">Email</div>
-          <div class="contact-info-value"><span class="__cf_email__" data-cfemail="264c534c49484355525066414b474f4a0845494b">[email&#160;protected]</span></div>
+          <div class="contact-info-value">jujonestv@gmail.com</div>
         </div>
       </a>
       <a class="contact-card" href="https://www.youtube.com/@jujonestv" target="_blank">
@@ -447,19 +447,19 @@ function enviarFormulario(){
 }
 
 // ─── Vídeos de YouTube ────────────────────────────────────────────────────────
-// Embed directo de la playlist del canal: siempre muestra los últimos vídeos
-// sin depender de proxies externos ni API keys.
+// Embed del canal usando el channelId — método fiable sin API key.
 (function(){
   var playerDiv = document.getElementById('yt-player');
   var statusDiv = document.getElementById('yt-status');
   var metaDiv   = document.getElementById('yt-meta');
   if(!playerDiv) return;
 
-  function renderEmbed(handle){
+  function renderEmbed(channelId){
     if(statusDiv) statusDiv.innerHTML = '<div class="last-badge">&#9654; Últimos vídeos del canal</div>';
+    // Embed de la página del canal — siempre disponible y sin deprecaciones
     playerDiv.innerHTML =
       '<div class="yt-embed">' +
-        '<iframe src="https://www.youtube.com/embed?listType=user_uploads&list=' + handle + '&rel=0" ' +
+        '<iframe src="https://www.youtube.com/embed/videoseries?list=UU' + channelId.replace(/^UC/,'') + '&rel=0" ' +
           'allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">' +
         '</iframe>' +
       '</div>';
@@ -469,10 +469,10 @@ function enviarFormulario(){
   fetch('/api/config')
     .then(function(r){ return r.json(); })
     .then(function(cfg){
-      renderEmbed(cfg.youtube_handle || 'jujonestv');
+      renderEmbed(cfg.youtube_channel_id || 'UCqQhqzgZnTCtHaxCFv6wRhw');
     })
     .catch(function(){
-      renderEmbed('jujonestv');
+      renderEmbed('UCqQhqzgZnTCtHaxCFv6wRhw');
     });
 })();
 </script>
