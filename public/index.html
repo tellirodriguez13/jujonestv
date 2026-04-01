@@ -296,11 +296,11 @@
           <div class="contact-info-value dorado">+34 667 43 87 46</div>
         </div>
       </a>
-      <a class="contact-card" href="/cdn-cgi/l/email-protection#761c031c19181305020036111b171f1a5815191b">
+      <a class="contact-card" href="/cdn-cgi/l/email-protection#82e8f7e8edece7f1f6f4c2e5efe3ebeeace1edef">
         <div class="contact-icon">✉️</div>
         <div>
           <div class="contact-info-label">Email</div>
-          <div class="contact-info-value"><span class="__cf_email__" data-cfemail="78120d1217161d0b0c0e381f15191114561b1715">[email&#160;protected]</span></div>
+          <div class="contact-info-value"><span class="__cf_email__" data-cfemail="264c534c49484355525066414b474f4a0845494b">[email&#160;protected]</span></div>
         </div>
       </a>
       <a class="contact-card" href="https://www.youtube.com/@jujonestv" target="_blank">
@@ -447,8 +447,8 @@ function enviarFormulario(){
 }
 
 // ─── Vídeos de YouTube ────────────────────────────────────────────────────────
-// Usa embed directo de playlist del canal — no depende de proxies externos,
-// siempre muestra los últimos vídeos y funciona sin API key.
+// Embed directo de la playlist del canal: siempre muestra los últimos vídeos
+// sin depender de proxies externos ni API keys.
 (function(){
   var playerDiv = document.getElementById('yt-player');
   var statusDiv = document.getElementById('yt-status');
@@ -469,13 +469,12 @@ function enviarFormulario(){
   fetch('/api/config')
     .then(function(r){ return r.json(); })
     .then(function(cfg){
-      var handle = cfg.youtube_handle || 'jujonestv';
-      renderEmbed(handle);
+      renderEmbed(cfg.youtube_handle || 'jujonestv');
     })
     .catch(function(){
-      // Si la API falla, usar el handle por defecto
       renderEmbed('jujonestv');
     });
-
-  // Fin del módulo de YouTube
 })();
+</script>
+</body>
+</html>
