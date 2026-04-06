@@ -82,14 +82,16 @@ setInterval(() => {
 }, 5 * 60 * 1000);
 
 // ─── Middleware ───────────────────────────────────────────────────────────────
+
 const allowedOrigins = (process.env.CORS_ORIGINS || 'https://jujonestv.up.railway.app')
   .split(',')
   .map(o => o.trim());
 
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin && process.env.NODE_ENV !== 'production') return callback(null, true);
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.includes(origin)) return callback(null, true);
+    if (process.env.NODE_ENV !== 'production') return callback(null, true);
     callback(new Error(`Origen no permitido por CORS: ${origin}`));
   },
   credentials: true,

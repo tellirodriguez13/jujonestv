@@ -439,4 +439,89 @@ router.delete('/admin/usuarios/:id', requireAuth, requireAdmin, async (req, res)
   } catch (e) { serverError(res, 'admin/usuarios/delete', e); }
 });
 
+// ─────────────────────────────────────────────────────────────────────────────
+// AÑADIR ESTO AL FINAL DE api.js (antes del module.exports = router)
+// Endpoints para canales en directo — guardados en PostgreSQL
+// ─────────────────────────────────────────────────────────────────────────────
+
+// La tabla se crea automáticamente si no existe
+async function initCanalesTable() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS canales (
+      id          SERIAL PRIMARY KEY,
+      title       TEXT NOT NULL,
+      url         TEXT NOT NULL,
+      thumbnail   TEXT,
+      description TEXT,
+      is_live     BOOLEAN DEFAULT false,
+      created_at  TIMESTAMPTZ DEFAULT NOW()
+    )
+  `);
+  // Seed si está vacía
+  const { rows } = await pool.query('SELECT COUNT(*) as c FROM canales');
+  if (parseInt(rows[0].c) === 0) {
+    await pool.query(`
+      INSERT INTO canales (title, url, thumbnail, description, is_live) VALUES
+      ('JujonesTV — Canal Principal', 'https://www.youtube.com/@jujonestv', '', 'Canal oficial de JujonesTV en YouTube.', true),
+      ('JujonesTV — Directos', 'https://www.youtube.com/@jujonestv/streams', '', 'Todos los directos y emisiones.', false)
+    `);
+  }
+}
+initCanalesTable().catch(console.error);
+
+// GET /api/canales — público
+router.get('/canales', async (req, res) => {
+  try {
+    const { rows } = await pool.query('SELECT * FROM canales ORDER BY created_at ASC');
+    res.json(rows);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// POST /api/canales — requiere auth
+router.post('/canales', requireAuth, async (req, res) => {
+  const { title, url, thumbnail, description, is_live } = req.body;
+  if (!title || !url) return res.status(400).json({ error: 'title y url son obligatorios' });
+  try {
+    const { rows } = await pool.query(
+      'INSERT INTO canales (title, url, thumbnail, description, is_live) VALUES ($1,$2,$3,$4,$5) RETURNING *',
+      [title, url, thumbnail || '', description || '', !!is_live]
+    );
+    res.json(rows[0]);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// PUT /api/canales/:id — requiere auth
+router.put('/canales/:id', requireAuth, async (req, res) => {
+  const { title, url, thumbnail, description, is_live } = req.body;
+  try {
+    const { rows } = await pool.query(
+      'UPDATE canales SET title=$1, url=$2, thumbnail=$3, description=$4, is_live=$5 WHERE id=$6 RETURNING *',
+      [title, url, thumbnail || '', description || '', !!is_live, req.params.id]
+    );
+    if (!rows[0]) return res.status(404).json({ error: 'Canal no encontrado' });
+    res.json(rows[0]);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// PATCH /api/canales/:id/live — toggle en directo
+router.patch('/canales/:id/live', requireAuth, async (req, res) => {
+  const { is_live } = req.body;
+  try {
+    const { rows } = await pool.query(
+      'UPDATE canales SET is_live=$1 WHERE id=$2 RETURNING *',
+      [!!is_live, req.params.id]
+    );
+    if (!rows[0]) return res.status(404).json({ error: 'Canal no encontrado' });
+    res.json(rows[0]);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// DELETE /api/canales/:id — requiere auth
+router.delete('/canales/:id', requireAuth, async (req, res) => {
+  try {
+    await pool.query('DELETE FROM canales WHERE id=$1', [req.params.id]);
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 module.exports = router;
